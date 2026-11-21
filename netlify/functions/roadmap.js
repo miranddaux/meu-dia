@@ -10,9 +10,9 @@ exports.handler = async event => {
   if ((event.headers['x-app-key'] || '') !== APP_KEY) return { statusCode: 401, body: 'Chave inválida' };
   const DB = (NOTION_ROADMAP_DB || ROADMAP).replace(/-/g, '');
   if (event.httpMethod === 'POST') {
-    // Muda só o Status de uma tarefa do Roadmap (Concluído, Em andamento ou Não iniciado). Nunca apaga nada.
+    // Muda só o Status de uma tarefa do Roadmap (Concluído, Em andamento, Não iniciado ou Cancelado). Nunca apaga nada.
     let d; try { d = JSON.parse(event.body); } catch (e) { return { statusCode: 400, body: 'JSON inválido' }; }
-    if (!/^[0-9a-f-]{32,36}$/i.test(d.id || '') || !['Concluído', 'Em andamento', 'Não iniciado'].includes(d.status)) return { statusCode: 400, body: 'Pedido inválido' };
+    if (!/^[0-9a-f-]{32,36}$/i.test(d.id || '') || !['Concluído', 'Em andamento', 'Não iniciado', 'Cancelado'].includes(d.status)) return { statusCode: 400, body: 'Pedido inválido' };
     try {
       const g = await fetch(`${N}/pages/${d.id}`, { headers: H(NOTION_TOKEN) }); const gj = await g.json();
       if (!g.ok) return { statusCode: 502, body: JSON.stringify(gj) };
@@ -71,8 +71,8 @@ exports.handler = async event => {
     const r = await fetch(`${N}/databases/${DB}/query`, {
       method: 'POST', headers: H(NOTION_TOKEN),
       body: JSON.stringify({
-        filter: { and: [{ property: 'Status', select: { does_not_equal: 'Concluído' } }, { property: 'Data', date: { on_or_before: until } }] },
-        sorts: [{ property: 'Data', direction: 'ascending' }], page_size: 40
+        filter: { and: [{ property: 'Status', select: { does_not_equal: 'Concluído' } }, { property: 'Status', select: { does_not_equal: 'Cancelado' } }, { property: 'Data', date: { on_or_before: until } }] },
+        sorts: [{ property: 'Data', direction: 'descending' }], page_size: 60
       })
     });
     const j = await r.json(); if (!r.ok) return { statusCode: 502, body: JSON.stringify(j) };

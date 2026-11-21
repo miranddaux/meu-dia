@@ -1,7 +1,7 @@
 'use strict';
 /* Meu Dia v3 — app pessoal (PWA). Dados ficam só neste aparelho (localStorage; fotos em IndexedDB). */
 const $ = (s, r = document) => r.querySelector(s);
-const APP_V = 'v92';
+const APP_V = 'v93';
 const WEB_PREVIEW = /github\.io$/.test(location.hostname);
 if (WEB_PREVIEW) { const f0 = window.fetch.bind(window); window.fetch = (u, o) => /\.netlify\/functions|netlify\.app/.test(String(u && u.url || u)) ? Promise.reject(new Error('Na versão web, Notion e planilha ficam desligados.')) : f0(u, o); }
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -723,7 +723,8 @@ function vFoco() {
   const hard = !!S.hardDay[k], night = hr >= 20, care = cuidarCard(k);
   const tools = `<div class="row wrap"><button class="btn sm ghost" data-a="focoed">${ed ? 'Pronto' : 'Editar blocos'}</button><button class="chip" data-a="remadd">${ic('bell')}Novo lembrete</button></div>`;
   if (hard && !ed) return top + `<div class="banner">${ic('shield')}<span>Dia difícil: hoje vale o mínimo. Beba água, faça 1 prioridade se der e cuide de você. O resto fica para outro dia, sem dívida.</span></div>` + care + waterCard(k) + prios + tools;
-  return top + ferB + (night ? care : '') + waterCard(k) + prios + blocks + tema + (night ? '' : care) + tools;
+  const road = S.settings.sync && S.settings.sync.key ? roadCard() : '';
+  return top + ferB + (night ? care : '') + waterCard(k) + prios + blocks + tema + road + (night ? '' : care) + tools;
 }
 function vHoje() {
   const seg = `<div class="chips"><button class="chip ${ui.hv === 'hoje' ? 'on' : ''}" data-a="hv" data-v="hoje">Hoje</button><button class="chip ${ui.hv === 'semana' ? 'on' : ''}" data-a="hv" data-v="semana">Semana</button><button class="chip" data-a="focoon">Simples</button></div>`;
@@ -1113,7 +1114,7 @@ function vMais() {
 function journeyNext() {
   const k = dkey(), out = [], rd = roadLoad();
   (rd.items || []).filter(x => x.status !== 'Concluído' && x.date <= k).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).forEach(x => out.push({ icon:'book-open', title:x.title, meta:x.date < k ? 'Roadmap · atrasado ' + sd2(x.date) : 'Roadmap · hoje', a:'roaddone', v:x.id, cta:'Concluir' }));
-  (S.reminders || []).filter(r => !r.done && r.date <= k).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).forEach(r => out.push({ icon:'bell', title:r.title, meta:r.date < k ? 'Lembrete · atrasado ' + sd2(r.date) : 'Lembrete · hoje' + (r.time ? ' às ' + r.time : ''), a:'remdone', v:r.id, cta:'Concluir' }));
+  (S.reminders || []).filter(r => remVivo(r, k) && r.date <= k).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).forEach(r => out.push({ icon:'bell', title:r.title, meta:r.date < k ? 'Lembrete · atrasado ' + sd2(r.date) : 'Lembrete · hoje' + (r.time ? ' às ' + r.time : ''), a:'remdone', v:r.id, cta:'Concluir' }));
   const dow = new Date().getDay();
   if (dow >= 1 && dow <= 5 && !(S.studyLog[k] && S.studyLog[k].done)) {
     const st = S.study[dow] || {};
@@ -1772,13 +1773,13 @@ const ROAD_KEY = 'meudia_road';
 function roadLoad() { if (ui.road) return ui.road; try { ui.road = JSON.parse(localStorage.getItem(ROAD_KEY)) || {}; } catch (e) { ui.road = {}; } return ui.road; }
 async function roadFetch(force) {
   const sy = S.settings.sync, rd = roadLoad(); if (!sy.key || ui.roadBusy) return;
-  if (!force && rd.at && Date.now() - rd.at < 10 * 60 * 1000 && rd.date === dkey()) return;
+  if (!force && rd.at && !rd.err && Date.now() - rd.at < 2 * 60 * 1000 && rd.date === dkey()) return;
   ui.roadBusy = true; if (force) render();
   try {
     const base = (sy.url || '/.netlify/functions/sync').replace(/sync$/, 'roadmap');
     const r = await fetch(`${base}?date=${dkey()}`, { headers: { 'x-app-key': sy.key } });
     if (!r.ok) throw new Error(r.status);
-    const j = await r.json(); ui.road = { at: Date.now(), date: dkey(), items: j.items || [], err: '' };
+    const j = await r.json(); ui.road = { at: Date.now(), date: dkey(), items: (j.items || []).slice().sort((x, y) => String(x.date).localeCompare(String(y.date))), err: '' };
     try { localStorage.setItem(ROAD_KEY, JSON.stringify(ui.road)); } catch (e) { }
   } catch (e) { ui.road = Object.assign(roadLoad(), { err: String(e.message || e), at: Date.now(), date: dkey() }); ui.roadBusy = false; return; }
   ui.roadBusy = false; if (!document.querySelector('.modal') && !document.activeElement.matches('input,textarea,select')) render();
@@ -1789,7 +1790,7 @@ function roadCard() {
   const rd = roadLoad(); setTimeout(() => roadFetch(false), 0);
   const items = (rd.items || []).filter(x => x.date <= dkey(addD(k, 7)) && !roadOff(x.id));
   const hoje = items.filter(x => x.date === k), atr = items.filter(x => x.date < k), prox = items.filter(x => x.date > k).slice(0, 4);
-  const row = (x, tag) => { const dn = x.status === 'Concluído'; return `<div class="road ${dn ? 'dn' : ''}"><div class="rt"><a class="t" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>${dn ? doneBtn('Concluído', 'Desfazer', `data-a="roaddone" data-v="${esc(x.id)}"`) : `<button class="btn sm" data-a="roaddone" data-v="${esc(x.id)}">${ic('check')}Feito</button>`}</div><span class="mut">${esc([x.tipo, x.cat].filter(Boolean).join(' · '))}${tag ? ' · ' + tag : ''}${x.xp ? ' · ' + x.xp + ' XP' : ''}</span>${x.crit && !dn ? `<span class="mut">Pronto quando: ${esc(x.crit)}</span>` : ''}</div>`; };
+  const row = (x, tag) => { const dn = x.status === 'Concluído'; return `<div class="road ${dn ? 'dn' : ''}"><div class="rt"><a class="t" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>${dn ? doneBtn('Concluído', 'Desfazer', `data-a="roaddone" data-v="${esc(x.id)}"`) : `<button class="btn sm" data-a="roaddone" data-v="${esc(x.id)}">${ic('check')}Feito</button>`}</div><span class="mut">${esc([x.tipo, x.cat].filter(Boolean).join(' · '))}${tag ? ' · ' + tag : ''}${x.xp ? ' · ' + x.xp + ' XP' : ''}</span>${x.crit && !dn ? `<span class="mut">Pronto quando: ${esc(x.crit)}</span>` : ''}${dn ? '' : `<button class="btn sm link" data-a="roadcancel" data-v="${esc(x.id)}">Não vou fazer (cancelar)</button>`}</div>`; };
   const dd = d => d.split('-').reverse().slice(0, 2).join('/');
   let b = '';
   if (hoje.length) b += `<div class="grp">Hoje</div>` + hoje.map(x => row(x, '')).join('');
@@ -1845,17 +1846,23 @@ async function roadSet(id, status) {
     if (!r.ok) throw new Error(r.status);
     S.road = S.road || { done: {} };
     if (status === 'Concluído') { it.prev = it.status; it.status = 'Concluído'; S.road.done[id] = dkey(); if (!(S.studyLog[dkey()] && S.studyLog[dkey()].done)) S.studyLog[dkey()] = { done: true }; toast('Concluído no Notion. +3 moedas.'); }
+    else if (status === 'Cancelado') { rd.items = (rd.items || []).filter(x => x.id !== id); S.cancel = S.cancel || {}; S.cancel['road:' + id] = dkey(); toast('Cancelado no Notion. Saiu da lista, sem cobrança.'); }
     else { it.status = it.prev && it.prev !== 'Concluído' ? it.prev : 'Não iniciado'; delete S.road.done[id]; toast('Voltou para aberto no Notion.'); }
     try { localStorage.setItem(ROAD_KEY, JSON.stringify(rd)); } catch (e) { } save();
   } catch (e) { toast('Não consegui falar com o Notion (' + (e.message || e) + ').'); }
   ui.roadBusy = false; render();
 }
-Object.assign(A, { roadrefresh: () => { roadFetch(true); return false; }, roaddone: v => { const it = (roadLoad().items || []).find(x => x.id === v); if (it) roadSet(v, it.status === 'Concluído' ? (it.prev && it.prev !== 'Concluído' ? it.prev : 'Não iniciado') : 'Concluído'); return false; } });
+/* v93: o Roadmap vem sempre do Notion. Ao abrir ou voltar para o app, busca de novo (no máximo a cada 2 min). */
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.settings && S.settings.sync && S.settings.sync.key) roadFetch(false); });
+Object.assign(A, { roadcancel: v => { roadSet(v, 'Cancelado'); return false; }, roadrefresh: () => { roadFetch(true); return false; }, roaddone: v => { const it = (roadLoad().items || []).find(x => x.id === v); if (it) roadSet(v, it.status === 'Concluído' ? (it.prev && it.prev !== 'Concluído' ? it.prev : 'Não iniciado') : 'Concluído'); return false; } });
 
 /* ---- Central de avisos (sino no topo): Guardei / Paguei / Depois ---- */
 const snzd = id => ((S.snz || {})[id]) === dkey();
 /* v92: Cancelar tarefa pelos avisos. Lembrete: fica como concluído (cancelado), nada é apagado. Roadmap: some do app e dos avisos; no Notion não muda nada. */
 const roadOff = id => !!((S.cancel || {})['road:' + id]);
+/* v93: lembretes que o próprio app semeou (plano, mentorias, PDI) somem sozinhos depois que a data passa. Os que você criou continuam. */
+const remAuto = r => /^(plano|mentoria|mentorias|pdi|adplist)-/.test(String(r.id || ''));
+const remVivo = (r, k) => !r.done && !(remAuto(r) && r.date < k);
 function notifs() {
   const k = dkey(), mo = k.slice(0, 7), out = [], essencial = id => !FOCO() || /^(g|b|p|r):/.test(id), add = (id, icon, text, acts) => { if (essencial(id) && !snzd(id)) out.push({ id, icon, text, acts }); };
   S.goals.filter(g => goalDue(g, k)).forEach(g => add(`g:${g.id}:${mo}`, 'flag', `Dia do pagamento: guardar ${brl(goalM(g, mo))} para ${g.title}.`, [['Guardei', 'goalpaid', g.id, '']]));
@@ -1865,7 +1872,7 @@ function notifs() {
   dinNotifs(add, k, mo);
   if (S.settings.sync.key) setTimeout(() => roadFetch(false), 0);
   (roadLoad().items || []).filter(x => x.status !== 'Concluído' && x.date <= k && !roadOff(x.id)).slice(0,4).forEach(x => add(`road:${x.id}:${x.date}`,'book-open',`${x.title}${x.date<k?' · Roadmap atrasado desde '+sd2(x.date):' · Roadmap de hoje'}.`,[['Concluir','roaddone',x.id,'']]));
-  S.reminders.filter(r=>!r.done && r.date<=k).forEach(r=>add(`r:${r.id}:${r.date}`,'bell',`${r.title}${r.date<k?' · atrasado desde '+sd2(r.date):' · hoje'}${r.time?' às '+r.time:''}.`,[['Concluir','remdone',r.id,'']]));
+  S.reminders.filter(r=>remVivo(r,k) && r.date<=k).forEach(r=>add(`r:${r.id}:${r.date}`,'bell',`${r.title}${r.date<k?' · atrasado desde '+sd2(r.date):' · hoje'}${r.time?' às '+r.time:''}.`,[['Concluir','remdone',r.id,'']]));
   const last = S.tx.map(x => x.date).sort().pop();
   if (S.tx.length && last && (new Date(k + 'T12:00') - new Date(last + 'T12:00')) / 864e5 >= 3) add(`t:${k}`, 'wallet', 'Faz uns dias sem lançar gastos no Porkinho.', [['Lançar', 'addtx', '', '']]);
   if (S.settings.icsHash !== icsSig()) add(`i:${k}`, 'clock', S.settings.icsHash ? 'Seus lembretes mudaram. Atualize no Calendário.' : 'Ative os avisos no iPhone (missões, contas, cachorros).', [[S.settings.icsHash ? 'Atualizar' : 'Ativar', 'ics', '', '']]);
@@ -1893,7 +1900,7 @@ function notifOpen() {
   }
   m.innerHTML = notifHtml();
 }
-Object.assign(A, { avcancel: v => { const [t, id] = String(v).split(':'); if (t === 'r') { const r = S.reminders.find(x => x.id === id); if (r) { r.done = true; r.cancelado = dkey(); } } else if (t === 'road') { S.cancel = S.cancel || {}; S.cancel['road:' + id] = dkey(); } toast('Tarefa cancelada. Saiu dos avisos, sem cobrança.'); if (typeof pushAgenda === 'function') pushAgenda(true); },
+Object.assign(A, { avcancel: v => { const [t, id] = String(v).split(':'); if (t === 'r') { const r = S.reminders.find(x => x.id === id); if (r) { r.done = true; r.cancelado = dkey(); } } else if (t === 'road') { roadSet(id, 'Cancelado'); return; } toast('Tarefa cancelada. Saiu dos avisos, sem cobrança.'); if (typeof pushAgenda === 'function') pushAgenda(true); },
   notif: () => { notifOpen(); return false; }, snz: v => { S.snz = S.snz || {}; Object.keys(S.snz).forEach(x => { if (S.snz[x] !== dkey()) delete S.snz[x]; }); S.snz[v] = dkey(); toast('Aviso volta amanhã.'); } });
 
 document.addEventListener('click', e => {
