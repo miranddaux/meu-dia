@@ -242,7 +242,7 @@ function trSettings() {
   return acc('trcfg', `${ic('sliders')}<span>Ajustes do treino</span>`, '', body, false);
 }
 function trTodayCard() { /* card pequeno na aba Hoje */
-  const dow = new Date().getDay(); if (dow < 1 || dow > 5) return '';
+  const dow = new Date().getDay(); if (!trScheduled(dow)) return '';
   const t = TR(), w = trWeek(), d = trDay(trScheduled(dow)), ok = trDone(dkey()).length;
   return `<div class="card slim"><div class="row sp"><div class="grow"><div class="mut">Treino de hoje · ${w.n <= 6 ? 'adaptação ' + w.n + '/6' : 'programa padrão'}</div><b>${ok ? 'Concluído ✓' : t.cur ? 'Em andamento · ' + esc(t.cur.name.toUpperCase()) : esc(d.name.toUpperCase()) + ' · ' + esc(d.sub)}</b></div><button class="btn sm ${ok ? 'ghost' : 'pri'}" data-a="trgocorpo">${ic(ok ? 'chart-bar' : 'play')}${ok ? 'Ver' : t.cur ? 'Voltar' : 'Abrir'}</button></div></div>`;
 }
