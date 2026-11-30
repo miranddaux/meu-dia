@@ -212,15 +212,15 @@ const HEALTH_MENU = [
  ['Lanche da tarde',[['Iogurte natural integral',170],['Aveia em flocos',30],['Banana nanica',100]]],
  ['Jantar',[['Arroz branco cozido',200],['Feijão carioca cozido',150],['Peito de frango grelhado',180],['Cenoura cozida',75],['Tomate',75],['Azeite de oliva',5]]]
 ];
-const HEALTH_BUY=[['Frango cru',15,'kg',16],['Arroz cru',4,'kg',5],['Feijão cru',4,'kg',7.5],['Ovos',5,'dúzias',10.2],['Pão',30,'un.',0.9],['Banana',7,'kg',5.6],['Leite',6,'L',4.6],['Iogurte',5.1,'kg',15],['Aveia',1,'kg',14],['Legumes e verduras',10,'kg',6],['Óleo',1,'frasco',8],['Café',0.5,'kg',38],['Temperos',1,'kit',15]];
+const HEALTH_BUY=[['Frango cru',15,'kg',16],['Ovos',5,'dúzias',10.2],['Banana',7,'kg',5.6],['Iogurte',5.1,'kg',15],['Aveia',1,'kg',14],['Legumes e verduras',10,'kg',6]];
 function healthMenuCard(){
  const ms=S.meals[ui.md]||[];
- return '<div class="card"><h3>Refeições padrão</h3><div class="mut">Porções cozidas. Registre apenas o que comeu. Almoço e jantar iguais; sábado à noite e domingo no almoço podem ser flexíveis.</div>'+HEALTH_MENU.map(([m,items],i)=>'<div class="item"><div class="t"><b>'+esc(m)+'</b><div class="mut">'+items.map(([n,g])=>esc(n)+' '+g+' g').join(' · ')+'</div></div><button class="btn sm" data-a="healthmeal" data-v="'+i+'">'+(ms.some(x=>x.meal===m)?'Ver / editar':'Registrar')+'</button></div>').join('')+'</div>';
+ return '<div class="card"><h3>Refeições padrão</h3><div class="mut">Porções cozidas. Registre apenas o que comeu. Almoço e jantar iguais; refeições flexíveis sem compensação.</div>'+HEALTH_MENU.map(([m,items],i)=>'<div class="item"><div class="t"><b>'+esc(m)+'</b><div class="mut">'+items.map(([n,g])=>esc(n)+' '+g+' g').join(' · ')+'</div></div><button class="btn sm" data-a="healthmeal" data-v="'+i+'">'+(ms.some(x=>x.meal===m)?'Registrado':'Registrar')+'</button></div>').join('')+'</div>';
 }
 function healthBuyCard(){
- const mo=ui.md.slice(0,7), all=S.healthBuy||(S.healthBuy={}), p=all[mo]||(all[mo]={});
+ const mo=ui.md.slice(0,7), all=S.healthBuyV2||(S.healthBuyV2={}), p=all[mo]||(all[mo]={});
  const total=HEALTH_BUY.reduce((s,x,i)=>s+x[1]*(p[i]?.price??x[3]),0);
- return acc('healthbuy','Compras · 30 dias','R$ '+fmt(total,2),'<div class="mut">Estimativa editável. Secos mensalmente, carnes quinzenalmente, frescos semanalmente. Marque quando comprar.</div>'+HEALTH_BUY.map(([n,q,u,v],i)=>'<div class="item"><button class="chip '+(p[i]?.done?'on':'')+'" data-a="healthbuycheck" data-v="'+i+'">'+(p[i]?.done?'✓':'○')+'</button><div class="t">'+esc(n)+' · '+q+' '+u+'<div class="mut">R$ '+fmt(q*(p[i]?.price??v),2)+'</div></div><button class="btn sm ghost" data-a="healthbuyprice" data-v="'+i+'">R$ '+fmt(p[i]?.price??v,2)+'</button></div>').join(''),false);
+ return acc('healthbuy','Compras · 30 dias','R$ '+fmt(total,2),'<div class="mut">Estimativa editável. Aveia mensalmente, carnes quinzenalmente, frescos semanalmente. Itens disponíveis em casa ficam fora do orçamento. Marque quando comprar.</div>'+HEALTH_BUY.map(([n,q,u,v],i)=>'<div class="item"><button class="chip '+(p[i]?.done?'on':'')+'" data-a="healthbuycheck" data-v="'+i+'">'+(p[i]?.done?'✓':'○')+'</button><div class="t">'+esc(n)+' · '+q+' '+u+'<div class="mut">R$ '+fmt(q*(p[i]?.price??v),2)+'</div></div><button class="btn sm ghost" data-a="healthbuyprice" data-v="'+i+'">R$ '+fmt(p[i]?.price??v,2)+'</button></div>').join(''),false);
 }
 function healthDietInit(){
  Object.assign(A,{
@@ -229,7 +229,7 @@ function healthDietInit(){
  const out=items.flatMap(([n],i)=>{const g=num(r['g'+i]),f=FOOD_DB.find(x=>x.name===n);if(!f||g<=0)return [];return [{id:uid(),meal:m,text:n+' · '+g+' g',...fscale(f,g)}];});
  S.meals[ui.md]=(S.meals[ui.md]||[]).concat(out);
  });return false;},
- healthbuycheck:v=>{const p=(S.healthBuy||={})[ui.md.slice(0,7)]||=( {} );const e=p[v]||={};e.done=!e.done;save();},
- healthbuyprice:v=>{const p=(S.healthBuy||={})[ui.md.slice(0,7)]||=({});const e=p[v]||={};form('Preço por unidade',[{k:'price',label:'R$',type:'number',value:e.price??HEALTH_BUY[+v][3]}],r=>{if(num(r.price)>=0)e.price=num(r.price);});return false;}
+ healthbuycheck:v=>{const p=(S.healthBuyV2||={})[ui.md.slice(0,7)]||=( {} );const e=p[v]||={};e.done=!e.done;save();},
+ healthbuyprice:v=>{const p=(S.healthBuyV2||={})[ui.md.slice(0,7)]||=({});const e=p[v]||={};form('Preço por unidade',[{k:'price',label:'R$',type:'number',value:e.price??HEALTH_BUY[+v][3]}],r=>{if(r.price!==''&&Number.isFinite(Number(r.price))&&Number(r.price)>=0)e.price=Number(r.price);});return false;}
  });
 }
