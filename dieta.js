@@ -100,7 +100,42 @@ Café sem açúcar|1 xícara|50|2|0.1|0.3|0|0||||
 Suco de laranja natural|1 copo (200 ml)|200|45|0.7|10.4|0.2|0.2||||
 Refrigerante de cola|1 lata (350 ml)|350|37|0|9.4|0|0||||
 Cerveja|1 lata (350 ml)|350|43|0.4|3.6|0|0||||
-Pizza de mussarela|1 fatia|100|276|11.5|33|10.5|1.5||||`;
+Pizza de mussarela|1 fatia|100|276|11.5|33|10.5|1.5||||
+#Mais alimentos do dia a dia
+Arroz parboilizado cozido|4 colheres|100|123|2.6|26|0.5|1
+Pão integral de padaria|1 unidade|50|250|9|45|3.5|6
+Farofa pronta|2 colheres|30|410|3|75|10|5
+Polenta cozida|1 porção|100|70|1.5|15|0.3|1
+Purê de batata|1 porção|100|100|2|15|3.5|1
+Abóbora cabotiá cozida|1 porção|100|48|1.4|10.8|0.7|2.5
+Repolho cru|1 porção|100|25|1.3|5.8|0.1|2.5
+Couve-flor cozida|1 porção|100|23|1.8|4.1|0.5|2.3
+Vagem cozida|1 porção|100|35|1.9|7.9|0.3|3.2
+Ervilha cozida|1 porção|100|84|5.4|15.6|0.4|5.5
+Milho em conserva drenado|1 porção|100|80|2.5|17|1
+Sobrecoxa sem pele assada|1 porção|100|190|27|0|8
+Frango desfiado cozido|1 porção|100|163|31.5|0|3.2
+Ovo mexido sem óleo|2 ovos|100|145|13|1|10
+Carne bovina cozida|1 porção|100|220|28|0|12
+Pernil suíno assado|1 porção|100|235|27|0|14
+Merluza assada|1 filé|100|120|24|0|2.5
+Tofu firme|1 porção|100|95|10|2|5
+Iogurte natural desnatado|1 pote|170|45|4.5|5.5|0.3
+Leite semidesnatado|1 copo|200|46|3.2|4.8|1.6
+Queijo prato|1 fatia|20|360|23|2|29
+Goiaba|1 unidade|100|54|1.1|13|0.4|6
+Tangerina|1 unidade|100|53|0.8|13|0.3|1.8
+Pêssego|1 unidade|100|39|0.9|9.5|0.3|1.5
+Omelete simples (estimativa)|1 porção|100|155|11|1|12
+Hambúrguer caseiro grelhado (estimativa)|1 unidade|100|240|25|0|15
+Coxinha de frango (estimativa)|1 unidade|100|280|10|34|12
+Esfiha de carne (estimativa)|1 unidade|100|260|11|32|10
+Batata frita (estimativa)|1 porção|100|310|3.4|41|15
+Pizza de calabresa (estimativa)|1 fatia|100|300|13|30|14
+Sorvete de creme (estimativa)|1 bola|60|205|3.5|24|11
+Refrigerante zero|1 lata|350|0|0|0|0
+Óleo de soja|1 colher|13|884|0|0|100
+Molho de tomate|1 porção|100|35|1.5|6|0.5`;
 const FOOD_CATS = []; /* nomes das categorias, na ordem */
 const FOOD_DB = (() => {
   const out = []; let cat = '';
@@ -213,9 +248,24 @@ const HEALTH_MENU = [
  ['Jantar',[['Arroz branco cozido',200],['Feijão carioca cozido',150],['Peito de frango grelhado',180],['Cenoura cozida',75],['Tomate',75],['Azeite de oliva',5]]]
 ];
 const HEALTH_BUY=[['Frango cru',15,'kg',16],['Ovos',5,'dúzias',10.2],['Banana',7,'kg',5.6],['Iogurte',5.1,'kg',15],['Aveia',1,'kg',14],['Legumes e verduras',10,'kg',6]];
+function healthTemplates(){return S.healthTemplates||(S.healthTemplates=HEALTH_MENU.map(([m,it])=>({meal:m,items:it.map(([n,g])=>({name:n,g}))})));}
 function healthMenuCard(){
  const ms=S.meals[ui.md]||[];
- return '<div class="card"><h3>Refeições padrão</h3><div class="mut">Porções cozidas. Registre apenas o que comeu. Almoço e jantar iguais; refeições flexíveis sem compensação.</div>'+HEALTH_MENU.map(([m,items],i)=>'<div class="item"><div class="t"><b>'+esc(m)+'</b><div class="mut">'+items.map(([n,g])=>esc(n)+' '+g+' g').join(' · ')+'</div></div><button class="btn sm" data-a="healthmeal" data-v="'+i+'">'+(ms.some(x=>x.meal===m)?'Registrado':'Registrar')+'</button></div>').join('')+'</div>';
+ return '<div class="card"><h3>Refeições padrão</h3><div class="mut">Edite as receitas salvas ou ajuste somente o que comeu hoje. Valores aproximados.</div>'+healthTemplates().map((t,i)=>'<div class="item"><div class="t"><b>'+esc(t.meal)+'</b><div class="mut">'+t.items.map(x=>esc(x.name)+' '+fmt(x.g,1)+' g').join(' · ')+'</div></div><button class="btn sm" data-a="healthmeal" data-v="'+i+'">'+(ms.some(x=>x.meal===t.meal)?'Ver registro':'Registrar')+'</button><button class="btn sm ghost" data-a="healthtemplate" data-v="'+i+'" aria-label="Editar padrão '+esc(t.meal)+'">'+ic('edit')+'</button></div>').join('')+'</div>';
+}
+function healthEditor(index,template){
+ const t=healthTemplates()[index], day=ui.md, existing=(S.meals[day]||[]).filter(x=>x.meal===t.meal);
+ if(!template&&existing.length){const el=document.getElementById('meal-'+index);if(el)el.scrollIntoView({block:'center'});else toast('Refeição já registrada. Edite os itens do dia abaixo.');return;}
+ let items=t.items.map(x=>({...x}));const m=document.createElement('div');m.className='modal';m.setAttribute('role','dialog');m.setAttribute('aria-label',template?'Editar refeição padrão':'Registrar refeição');document.body.appendChild(m);
+ const options=()=>[...FOOD_DB,...S.foods.map(fromMine)];
+ function paint(){m.innerHTML='<div class="sheet"><h3>'+esc(t.meal)+'</h3><div class="mut">'+(template?'Alterações valem para próximos registros.':'Ajuste o que realmente consumiu.')+'</div><div>'+items.map((x,i)=>'<div class="item"><div class="t">'+esc(x.name)+'</div><input type="number" min="0" step="any" data-hg="'+i+'" value="'+esc(x.g)+'" aria-label="Quantidade de '+esc(x.name)+(resolve(x)?.mine?' em porções':' em gramas')+'"><button class="btn sm ghost" data-hr="'+i+'" aria-label="Remover '+esc(x.name)+'">×</button></div>').join('')+'</div><label>Adicionar alimento</label><input id="healthquery" placeholder="Buscar alimento" aria-label="Buscar alimento"><div id="healthresults"></div><div id="healthtotal" class="mut"></div><div class="row act"><button class="btn ghost" data-hcancel>Cancelar</button><button class="btn" data-hsave>'+(template?'Salvar padrão':'Registrar')+'</button></div></div>';results('');tot();}
+ function resolve(x){return options().find(f=>f.name===x.name);}
+ function macros(x){const f=resolve(x);if(!f)return {};if(f.mine){const o={};FKEYS.forEach(k=>o[k]=f[k]==null?null:f[k]*x.g);return o;}return fscale(f,x.g);}
+ function tot(){const el=m.querySelector('#healthtotal');if(el)el.textContent='Estimativa: '+fmt(items.reduce((s,x)=>s+(macros(x).kcal||0),0))+' kcal · '+fmt(items.reduce((s,x)=>s+(macros(x).prot||0),0))+' g proteína';}
+ function results(q){m.querySelector('#healthresults').innerHTML=options().filter(f=>fnorm(f.name).includes(fnorm(q))).slice(0,10).map(f=>'<div class="item"><span class="t">'+esc(f.name)+(f.mine?' (porção)':'')+'</span><button class="btn sm ghost" data-ha="'+esc(f.id)+'">Adicionar</button></div>').join('');}
+ m.addEventListener('input',e=>{if(e.target.dataset.hg!==undefined){const i=+e.target.dataset.hg;items[i].g=Math.max(0,num(e.target.value));tot();}if(e.target.id==='healthquery')results(e.target.value);});
+ m.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===m||(b&&b.dataset.hcancel!==undefined)){m.remove();return;}if(!b)return;if(b.dataset.hr!==undefined){items.splice(+b.dataset.hr,1);paint();}if(b.dataset.ha){const f=options().find(x=>x.id===b.dataset.ha);if(f){items.push({name:f.name,g:f.mine?1:(f.g||100)});paint();}}if(b.dataset.hsave!==undefined){const valid=items.filter(x=>x.g>0&&resolve(x));if(template){t.items=valid;}else{if((S.meals[day]||[]).some(x=>x.meal===t.meal)){toast('Refeição já registrada.');m.remove();return;}S.meals[day]=(S.meals[day]||[]).concat(valid.map(x=>({id:uid(),meal:t.meal,text:x.name+' · '+fmt(x.g,1)+(resolve(x).mine?' porção':' g'),...macros(x)})));}save();m.remove();render();}});
+ paint();
 }
 function healthBuyCard(){
  const mo=ui.md.slice(0,7), all=S.healthBuyV2||(S.healthBuyV2={}), p=all[mo]||(all[mo]={});
@@ -224,11 +274,8 @@ function healthBuyCard(){
 }
 function healthDietInit(){
  Object.assign(A,{
- healthmeal:v=>{const [m,items]=HEALTH_MENU[+v]; if((S.meals[ui.md]||[]).some(x=>x.meal===m)){toast('Esta refeição já tem registros. Edite os itens abaixo.');return false;}
- form(m+' · porções consumidas',items.map(([n,g],i)=>({k:'g'+i,label:n+' (g ou ml)',type:'number',value:g})),r=>{
- const out=items.flatMap(([n],i)=>{const g=num(r['g'+i]),f=FOOD_DB.find(x=>x.name===n);if(!f||g<=0)return [];return [{id:uid(),meal:m,text:n+' · '+g+' g',...fscale(f,g)}];});
- S.meals[ui.md]=(S.meals[ui.md]||[]).concat(out);
- });return false;},
+ healthmeal:v=>{healthEditor(+v,false);return false;},
+ healthtemplate:v=>{healthEditor(+v,true);return false;},
  healthbuycheck:v=>{const p=(S.healthBuyV2||={})[ui.md.slice(0,7)]||=( {} );const e=p[v]||={};e.done=!e.done;save();},
  healthbuyprice:v=>{const p=(S.healthBuyV2||={})[ui.md.slice(0,7)]||=({});const e=p[v]||={};form('Preço por unidade',[{k:'price',label:'R$',type:'number',value:e.price??HEALTH_BUY[+v][3]}],r=>{if(r.price!==''&&Number.isFinite(Number(r.price))&&Number(r.price)>=0)e.price=Number(r.price);});return false;}
  });
