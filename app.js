@@ -77,7 +77,7 @@ const rendaVal = () => { const c = (typeof planCache === 'function') ? planCache
 const PLAN_KEY = 'meudia_plan';
 const pdays = () => (S.planDays = S.planDays || {});
 const pkey = d => String(d).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
-const ui = { tab: 'hoje', hv: 'hoje', open: {}, mais: 'jor', corpo: 'treino', wo: 0, sd: null, mo: dkey().slice(0, 7), md: dkey(), flash: '', dt: 'detox', ju: 'nay', ix: 0, tm: null, es: 'plano', sub: 'mt', ls: null };
+const ui = { tab: 'hoje', hv: 'hoje', open: {}, mais: 'jor', corpo: 'saude', wo: 0, sd: null, mo: dkey().slice(0, 7), md: dkey(), flash: '', dt: 'detox', ju: 'nay', ix: 0, tm: null, es: 'plano', sub: 'mt', ls: null };
 
 function b(s, e, t, type, x) { return Object.assign({ id: uid(), s, e, t, type }, x || {}); }
 const MORN = () => [
@@ -741,7 +741,7 @@ function vHoje() {
   const pst = i => { const p = pr[i] || {}; return p.s || (p.d ? 'done' : ''); };
   const pdone = [0, 1, 2].filter(i => pst(i) === 'done').length;
   out += `<div class="card"><div class="row sp"><h3 class="px">${ic('bullseye')}<span>Prioridades</span></h3><span class="mut">${pdone}/3 feitas</span></div>${[0, 1, 2].map(i => { const s = pst(i); return `<div class="pri"><button class="st ${s === 'done' ? 'done' : s === 'no' ? 'no' : ''}" data-a="prcyc" data-v="${i}" aria-label="Prioridade ${i + 1}: ${s === 'done' ? 'feita' : s === 'no' ? 'não feita' : 'pendente'}. Toque para mudar">${s === 'done' ? ic('check') : s === 'no' ? ic('close') : ''}</button><input type="text" data-c="pt" data-v="${i}" value="${esc(pr[i] && pr[i].t)}" placeholder="Prioridade ${i + 1}"></div>`; }).join('')}<div class="mut">Toque no quadrado: feito, não fiz, vazio.</div></div>`;
-  out += waterCard(k) + trTodayCard();
+  out += healthHomeCard(k) + waterCard(k) + trTodayCard();
   if (!S.settings.welcomed) out += `<div class="card"><h3 class="px">${ic('mood-happy')}<span>Oi!</span></h3><p class="mut">Tudo fica salvo só neste iPhone. Toque no quadrado para marcar: vazio = pendente, check = feito, meio = parcial, seta = adiado, traço = não se aplica. Moedas vêm de missões, treino, água, estudo e desafios; você troca na Loja (Mais, Loja). Nada vira dívida. Faça backup nos ajustes (ícone no topo).</p><button class="btn sm" data-a="welcome">Entendi</button></div>`;
   /* 2) Agora */
   out += `<div class="card slim"><div class="row sp"><div class="grow">${cur ? `<div class="mut">Agora · ${cur.s}–${cur.e}</div><b>${esc(bt(cur, dow))}</b>` : `<div class="mut">Agora</div><b>Nenhum bloco neste horário</b>`}${nxt ? `<div class="mut">Depois: ${nxt.s} · ${esc(bt(nxt, dow))}</div>` : ''}</div><button class="chip ${hard ? 'on' : ''}" data-a="hard" aria-pressed="${hard}">${ic('shield')}Dia difícil</button></div></div>`;
@@ -847,9 +847,11 @@ function lastSet(name) {
 function vCorpo() {
   let out = '';
   const trOn = S.tr && S.tr.cur;
-  if (!S.session && !trOn) out += `<div class="chips">${[['treino', 'human-run', 'Treino'], ['dieta', 'coffee', 'Dieta'], ['metas', 'scale', 'Metas e peso']].map(([i, c, l]) => `<button class="chip ${ui.corpo === i ? 'on' : ''}" data-a="ctab" data-v="${i}">${ic(c)}${l}</button>`).join('')}</div>`;
+  if (!S.session && !trOn) out += `<div class="chips">${[['saude','heart','Resumo'], ['treino', 'human-run', 'Treino'], ['dieta', 'coffee', 'Dieta'], ['metas', 'scale', 'Evolução']].map(([i, c, l]) => `<button class="chip ${ui.corpo === i ? 'on' : ''}" data-a="ctab" data-v="${i}">${ic(c)}${l}</button>`).join('')}</div>`;
   if (ui.flash) { out += `<div class="banner">${ic('info-box')}<span>${esc(ui.flash)}</span></div>`; ui.flash = ''; }
   if (S.session) return out + vSessao();
+  if (trOn) return out + vTreino();
+  if (ui.corpo === 'saude') return out + healthHomeCard(dkey(),true);
   return out + (ui.corpo === 'treino' ? vTreino() : ui.corpo === 'dieta' ? vDieta() : vMetas());
 }
 function progressOf() {
@@ -1266,7 +1268,7 @@ function renderNow() {
   const MP = { vida: 'jor', rem: 'jor', loja: 'jor', rev: 'prog', pork: 'din', exp: 'cfg', laz: 'cfg' };
   const crumb = (...a) => a.map((x, i) => i < a.length - 1 ? `<button class="crumb" data-a="${x[1]}" data-v="${x[2]}">${esc(x[0])}</button>` : `<b>${esc(x[0])}</b>`).join('<span aria-hidden="true">›</span>');
   if (ui.tab === 'mais' && MN[ui.mais]) { h = MN[ui.mais]; const par = MP[ui.mais]; p = `<nav class="crumbs" aria-label="Você está em">${crumb(['Mais', 'mtab', 'jor'], ...(par ? [[MN[par], 'mtab', par]] : []), [MN[ui.mais]])}</nav>`; }
-  else if (ui.tab === 'corpo') { const CN = { treino: 'Treino', dieta: 'Dieta', metas: 'Metas e peso' }; p = `<nav class="crumbs" aria-label="Você está em">${crumb(['Corpo', 'ctab', 'treino'], [CN[ui.corpo] || 'Treino'])}</nav>`; }
+  else if (ui.tab === 'corpo') { const CN = { saude:'Resumo', treino: 'Treino', dieta: 'Dieta', metas: 'Evolução' }; p = `<nav class="crumbs" aria-label="Você está em">${crumb(['Corpo', 'ctab', 'saude'], [CN[ui.corpo] || 'Treino'])}</nav>`; }
   else if (ui.tab === 'desafios') p = `<nav class="crumbs" aria-label="Você está em">${crumb(['Desafios', 'dt', 'detox'], [ui.dt === 'melhorar' ? 'Melhorar' : 'Detox'])}</nav>`;
   else p = esc(p);
   const onCfg = ui.tab === 'mais' && ['cfg', 'exp', 'laz'].includes(ui.mais), onLoja = ui.tab === 'mais' && ui.mais === 'loja';
@@ -1921,7 +1923,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 document.addEventListener('change', e => { const el = e.target.closest('[data-c]'); if (el && C[el.dataset.c]) C[el.dataset.c](el.value, el.dataset.v, el); });
 document.addEventListener('toggle', e => { const d = e.target; if (d.tagName === 'DETAILS' && d.dataset.w) ui.open[d.dataset.w] = d.open; }, true);
 
-dinInit(); euInit(); arvoreInit(); vidaInit(); lvInit(); dietInit(); healthDietInit(); trInit(); visaoInit(); load(); healthRoutineInit(); applyTheme(); save(); render();
+dinInit(); euInit(); arvoreInit(); vidaInit(); lvInit(); dietInit(); healthDietInit(); healthActionsInit(); trInit(); visaoInit(); load(); healthRoutineInit(); applyTheme(); save(); render();
 if (notifs().some(n => n.id.startsWith('g:')) && S.settings.notifSeen !== dkey()) { S.settings.notifSeen = dkey(); save(); notifOpen(); }
 setInterval(() => {
   const s = S.session, t = $('#restTxt'), el = $('#elap');
@@ -2203,4 +2205,29 @@ function healthRoutineInit(){
  [1,2,3,4,5].forEach(d=>(S.schedule[d]||[]).forEach(b=>{
  if(b.s==='17:00'&&(/^(Treino|Fim do expediente)/i.test(b.t))){b.t=[1,3,5].includes(d)?'Treino corpo inteiro + esteira (50–55 min)':'Descanso ou caminhada leve (15–20 min)';b.type='flex';}
  }));
+}
+
+/* Health overview. Personal entries are stored only via existing local state. */
+function healthHomeCard(k, expanded=false) {
+ const h=(S.healthDaily||{})[k]||{}, dow=new Date(k+'T12:00:00').getDay();
+ const ms=S.meals[k]||[], meals=new Set(ms.map(x=>x.meal));
+ const weights=[...(S.weights||[])].filter(x=>num(x.kg)>0).sort((a,b)=>b.date.localeCompare(a.date));
+ const current=weights[0], target=num(S.settings.calc.target);
+ const weekStart=dkey(wkStart()), weekEnd=dkey(addD(wkStart(),6));
+ const train=new Set([...(S.workouts||[]).filter(x=>x.date>=weekStart&&x.date<=weekEnd).map(x=>x.date),...((S.tr||{}).hist||[]).filter(x=>x.completed&&x.date>=weekStart&&x.date<=weekEnd).map(x=>x.date)]).size;
+ const check=h.sleep||h.energy||h.hunger||h.anxiety;
+ const link=(v,l)=>'<button class="btn sm ghost" data-a="healthgo" data-v="'+v+'">'+l+'</button>';
+ let out='<div class="card"><div class="row sp"><h3 class="px">'+ic('heart')+'<span>Saúde · hoje</span></h3><span class="mut">'+(dow===1?'Dia de pesagem':'Rotina sustentável')+'</span></div><div class="grid3"><div><b>'+train+'/3</b><small>treinos nesta semana</small></div><div><b>'+meals.size+'</b><small>refeições registradas</small></div><div><b>'+L(S.water[k]||0)+' L</b><small>água registrada</small></div></div>';
+ out+='<div class="mut">'+([1,3,5].includes(dow)?'Corpo inteiro + esteira leve, conforme disposição.':'Recuperação ou caminhada leve de 15–20 min.')+' · Sono: 22h.</div><div class="row wrap">'+link('treino','Treino')+link('dieta','Alimentação e compras')+link('metas','Peso, cintura e fotos')+'</div>';
+ out+='<button class="btn full ghost" data-a="healthcheck">'+(check?'Editar check-in de bem-estar':'Check-in de bem-estar')+'</button><div class="mut">Sem punições por peso ou calorias. Refeições regulares, descanso e acompanhamento profissional.</div></div>';
+ if(expanded){out+='<div class="card"><h3>Evolução</h3><div class="grid3"><div><b>'+(current?r1(num(current.kg)):'—')+'</b><small>último peso (kg)</small></div><div><b>'+(target?r1(target):'—')+'</b><small>meta opcional (kg)</small></div><div><b>'+(h.sleep?esc(h.sleep)+' h':'—')+'</b><small>sono registrado</small></div></div><div class="row wrap"><button class="btn sm" data-a="addweight">Pesar</button><button class="btn sm ghost" data-a="trmeasure">Medir cintura</button>'+link('metas','Ver fotos e metas')+'</div><div class="mut">Pesagem às segundas, antes do café. Cintura a cada 15 dias, fotos opcionais mensais.</div></div>';
+ out+='<div class="card"><h3>Compras e preparo</h3><div class="mut">Compre apenas o necessário, prepare porções antecipadamente e aproveite os alimentos disponíveis em casa.</div>'+link('dieta','Abrir lista e refeições')+'</div>';}
+ return out;
+}
+function healthActionsInit(){
+ Object.assign(A,{
+ healthgo:v=>{ui.tab='corpo';ui.corpo=v;if(v==='dieta')ui.md=dkey();window.scrollTo(0,0);},
+ healthcheck:()=>{const k=dkey(), h=(S.healthDaily||{})[k]||{};const opts=[['','Não registrar'],['1','Muito baixa'],['2','Baixa'],['3','Moderada'],['4','Alta'],['5','Muito alta']];
+ form('Bem-estar de hoje',[{k:'sleep',label:'Horas de sono',type:'number',value:h.sleep||''},...['energy','hunger','anxiety'].map((x,i)=>({k:x,label:['Energia','Fome','Ansiedade'][i],type:'select',options:opts,value:h[x]||''})),{k:'note',label:'Observação opcional',type:'textarea',value:h.note||''}],r=>{if(r.sleep!==''&&(!Number.isFinite(Number(r.sleep))||Number(r.sleep)<0||Number(r.sleep)>24))r.sleep='';(S.healthDaily||={})[k]=r;});return false;}
+ });
 }
