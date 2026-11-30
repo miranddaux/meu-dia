@@ -710,7 +710,7 @@ function respirar() {
 }
 function vFoco() {
   const k = dkey(), ed = !!ui.focoEdit, fer = feriado(k), items = focoItems().filter(x => ed || !fer || x.id !== 'trab');
-  const top = `<div class="chips"><button class="chip on" data-a="hv" data-v="hoje">Hoje</button><button class="chip" data-a="hv" data-v="semana">Semana</button><button class="chip" data-a="focooff">Ver tudo</button></div>`;
+  const top = homeModeNav();
   const pr = S.prios[k] || [{}, {}, {}], pst = i => { const p = pr[i] || {}; return p.s || (p.d ? 'done' : ''); };
   const prios = `<div class="card"><h2 class="px">${ic('bullseye')}<span>Prioridades</span></h2>${[0, 1, 2].map(i => { const s = pst(i); return `<div class="pri"><button class="st ${s === 'done' ? 'done' : s === 'no' ? 'no' : ''}" data-a="prcyc" data-v="${i}" aria-label="Prioridade ${i + 1}">${s === 'done' ? ic('check') : s === 'no' ? ic('close') : ''}</button><input type="text" data-c="pt" data-v="${i}" value="${esc(pr[i] && pr[i].t)}" placeholder="Prioridade ${i + 1} (escreva ou apague)"></div>`; }).join('')}</div>`;
   const tile = it => { const d = focoDone(it, k); return `<div class="ftile ${d ? 'done' : ''}"><button class="fmain" data-a="focot" data-v="${esc(it.id)}" aria-pressed="${d}"><span class="fck">${d ? ic('check') : ''}</span><span class="ftx">${esc(it.t)}</span></button>${ed ? `<button class="chip sm" data-a="focomv" data-v="${esc(it.id)}" aria-label="Mudar período de ${esc(it.t)}">${FW.find(x => x[0] === it.w)[1]}</button><button class="chip sm" data-a="focoren" data-v="${esc(it.id)}" aria-label="Renomear ${esc(it.t)}">${ic('edit')}</button><button class="chip sm" data-a="focodel" data-v="${esc(it.id)}" aria-label="Remover ${esc(it.t)}">${ic('trash')}</button>` : ''}</div>`; };
@@ -724,10 +724,10 @@ function vFoco() {
   const tools = `<div class="row wrap"><button class="btn sm ghost" data-a="focoed">${ed ? 'Pronto' : 'Editar blocos'}</button><button class="chip" data-a="remadd">${ic('bell')}Novo lembrete</button></div>`;
   if (hard && !ed) return top + `<div class="banner">${ic('shield')}<span>Dia difícil: hoje vale o mínimo. Beba água, faça 1 prioridade se der e cuide de você. O resto fica para outro dia, sem dívida.</span></div>` + care + waterCard(k) + prios + tools;
   const road = S.settings.sync && S.settings.sync.key ? roadCard() : '';
-  return top + ferB + (night ? care : '') + waterCard(k) + prios + blocks + tema + road + (night ? '' : care) + tools;
+  return top + ferB + (night ? care : '') + healthHomeCard(k) + waterCard(k) + prios + blocks + tema + road + (night ? '' : care) + tools;
 }
 function vHoje() {
-  const seg = `<div class="chips"><button class="chip ${ui.hv === 'hoje' ? 'on' : ''}" data-a="hv" data-v="hoje">Hoje</button><button class="chip ${ui.hv === 'semana' ? 'on' : ''}" data-a="hv" data-v="semana">Semana</button><button class="chip" data-a="focoon">Simples</button></div>`;
+  const seg = homeModeNav();
   if (ui.hv === 'semana') return seg + vAgenda();
   if (FOCO()) return vFoco();
   { const fer = feriado(); if (fer) return seg + ferBanner(fer); }
@@ -914,7 +914,7 @@ function vDieta() {
   MEALS.forEach(m => {
     const items = ms.filter(x => x.meal === m); const yi = yms.filter(x => x.meal === m);
     if (!items.length && m === 'Outro') return;
-    out += `<div class="card slim"><div class="row sp"><h3 class="px">${m}</h3><span class="mut">${items.length ? Math.round(sum(items, 'kcal')) + ' kcal · ' + Math.round(sum(items, 'prot')) + ' g' : ''}</span></div>${items.map(x => `<div class="item" data-a="editmeal" data-v="${x.id}" role="button" tabindex="0"><div class="t">${esc(x.text)}</div><div class="mut">${x.kcal ? esc(x.kcal) + ' kcal' : ''}${x.prot ? '<br>' + esc(x.prot) + ' g' : ''}</div></div>`).join('')}<div class="row wrap"><button class="btn sm ghost" data-a="build" data-v="${m}">${ic('plus')}Adicionar</button>${yi.length && !items.length ? `<button class="btn sm ghost" data-a="repmeal" data-v="${m}">${ic('repeat')}Repetir de ontem</button>` : ''}</div></div>`;
+    out += `<div class="card slim" id="meal-${healthTemplates().findIndex(t=>t.meal===m)}"><div class="row sp"><h3 class="px">${m}</h3><span class="mut">${items.length ? Math.round(sum(items, 'kcal')) + ' kcal · ' + Math.round(sum(items, 'prot')) + ' g' : ''}</span></div>${items.map(x => `<div class="item" data-a="editmeal" data-v="${x.id}" role="button" tabindex="0"><div class="t">${esc(x.text)}</div><div class="mut">${x.kcal ? esc(x.kcal) + ' kcal' : ''}${x.prot ? '<br>' + esc(x.prot) + ' g' : ''}</div></div>`).join('')}<div class="row wrap"><button class="btn sm ghost" data-a="build" data-v="${m}">${ic('plus')}Adicionar</button>${yi.length && !items.length ? `<button class="btn sm ghost" data-a="repmeal" data-v="${m}">${ic('repeat')}Repetir de ontem</button>` : ''}</div></div>`;
   });
   out += `<div class="card">${sec('checklist', 'Refeições prontas', `<button class="btn sm ghost" data-a="build" data-v="${guessMeal()}">${ic('plus')}Criar</button>`)}<div class="mut">Salve uma refeição que você repete (ex.: arroz, feijão, frango e salada) e lance tudo com um toque.</div>${S.combos.map(c => `<div class="item"><div class="t"><b>${esc(c.name)}</b><div class="mut">${Math.round(sum(c.items, 'kcal'))} kcal · ${Math.round(sum(c.items, 'prot'))} g prot. · ${c.items.length} itens</div></div><button class="btn sm" data-a="usecombo" data-v="${c.id}">Lançar tudo</button>${ib('edit', 'Editar refeição pronta', 'editcombo', c.id)}</div>`).join('') || '<div class="mut">Nenhuma ainda.</div>'}</div>`;
   out += `<div class="card">${sec('list', 'Meus alimentos', `<button class="btn sm ghost" data-a="addfood">${ic('plus')}Salvar</button>`)}<div class="mut">Valores iniciais são aproximados: confira no rótulo ou na tabela TACO e edite.</div>${S.foods.map(f => `<div class="item"><div class="t"><b>${esc(f.name)}</b><div class="mut">${esc(f.kcal)} kcal · ${esc(f.prot)} g prot.</div></div>${ib('edit', 'Editar alimento', 'editfood', f.id)}</div>`).join('')}</div>`;
@@ -1332,8 +1332,8 @@ const A = {
   focomv: v => { S.focoItems = focoItems().map(x => x.id === v ? Object.assign({}, x, { w: { m: 't', t: 'n', n: 'm' }[x.w] }) : x); save(); },
   focoren: v => { const it = focoItems().find(x => x.id === v); if (!it) return false; const t = (prompt('Novo nome:', it.t) || '').trim(); if (!t) return false; S.focoItems = focoItems().map(x => x.id === v ? Object.assign({}, x, { t: t.slice(0, 40) }) : x); save(); },
   focodel: v => { if (!confirm('Tirar este bloco da Home? (O histórico não é apagado.)')) return false; S.focoItems = focoItems().filter(x => x.id !== v); save(); },
-  focooff: () => { S.settings.foco = false; save(); },
-  focoon: () => { S.settings.foco = true; save(); },
+  focooff: () => { S.settings.foco = false; ui.hv='hoje'; save(); },
+  focoon: () => { S.settings.foco = true; ui.hv='hoje'; save(); },
   hard: () => { const k = dkey(); S.hardDay[k] = !S.hardDay[k]; save(); },
   respirar: () => { respirar(); return false; },
   dumpdel: v => { S.dump = (S.dump || []).filter(d => d.id !== v); save(); toast('Soltou. Menos uma coisa na cabeça.'); },
@@ -2231,3 +2231,5 @@ function healthActionsInit(){
  form('Bem-estar de hoje',[{k:'sleep',label:'Horas de sono',type:'number',value:h.sleep||''},...['energy','hunger','anxiety'].map((x,i)=>({k:x,label:['Energia','Fome','Ansiedade'][i],type:'select',options:opts,value:h[x]||''})),{k:'note',label:'Observação opcional',type:'textarea',value:h.note||''}],r=>{if(r.sleep!==''&&(!Number.isFinite(Number(r.sleep))||Number(r.sleep)<0||Number(r.sleep)>24))r.sleep='';(S.healthDaily||={})[k]=r;});return false;}
  });
 }
+
+function homeModeNav(){const week=ui.hv==='semana',simple=FOCO()&&!week,full=!FOCO()&&!week;return '<div class="chips" role="group" aria-label="Modo de visualização"><button class="chip '+(simple?'on':'')+'" data-a="focoon" aria-pressed="'+simple+'">Simples</button><button class="chip '+(full?'on':'')+'" data-a="focooff" aria-pressed="'+full+'">Completo</button><button class="chip '+(week?'on':'')+'" data-a="hv" data-v="semana" aria-pressed="'+week+'">Semana</button></div>';}
