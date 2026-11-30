@@ -144,7 +144,7 @@ function quartaConteudo(l) {
 }
 function buildSchedule(col) {
   const f = col ? college : wk, s = {};
-  [1, 2, 3, 4, 5].forEach(d => s[d] = f(true)); s[6] = sat(); s[0] = sun();
+  [1, 2, 3, 4, 5].forEach(d => s[d] = f([1,3,5].includes(d))); s[6] = sat(); s[0] = sun();
   if (!col) s[5] = s[5].map(x => x.study === 2 ? b('20:00', '21:00', 'Sexta à noite: livre (Nayara)', 'livre') : x);
   s[3] = quartaConteudo(s[3]);
   return s;
@@ -153,7 +153,7 @@ const ALL = [0, 1, 2, 3, 4, 5, 6], WD = [1, 2, 3, 4, 5], D6 = [1, 2, 3, 4, 5, 6]
 function hb(title, when, days, pts, hard, ord, at) { return { id: uid(), title, when, days, pts, hard, ord, at: at || '' }; }
 const DEF_HABITS = () => [
   hb('Oração e agradecimento', 'm', D6, 0, 1, 1, '05:45'), hb('Arrumar a cama', 'm', D6, 1, 0, 2, '05:55'), hb('Leitura', 'm', D6, 1, 0, 4, '07:00'), hb('Café da manhã', 'm', D6, 0, 1, 5, '07:15'),
-  hb('Almoço', 't', D6, 0, 1, 1, '12:00'), hb('Cochilo com alarme', 't', WD, 0, 0, 2, '12:45'), hb('Lanche da tarde', 't', D6, 0, 1, 3, '16:00'), hb('Treino (o treino guiado dá moedas)', 't', [1, 2, 3, 4, 5], 0, 0, 4, '17:00'),
+  hb('Almoço', 't', D6, 0, 1, 1, '12:00'), hb('Cochilo com alarme', 't', WD, 0, 0, 2, '12:45'), hb('Lanche da tarde', 't', D6, 0, 1, 3, '16:00'), hb('Treino (o treino guiado dá moedas)', 't', [1, 3, 5], 0, 0, 4, '17:00'),
   hb('Python: aula + desafio (sábado)', 'm', [6], 1, 0, 5, '09:00'), hb('Portfólio/candidaturas (sábado)', 'm', [6], 1, 0, 6, '10:15'), hb('Atualizar status no Notion', 'm', [6], 1, 0, 7, '11:45'), hb('Igreja', 'm', [0], 2, 0, 8, '09:00'), hb('Revisão semanal (20 min)', 't', [], 1, 0, 9, ''),
   hb('Banho e jantar', 'n', D6, 0, 1, 2, '19:15'), hb('Preparar o dia seguinte', 'n', D6, 1, 0, 4, '21:45'),
   hb('ANIMAE (bloco flexível)', 'n', [2, 4], 1, 0, 6, '20:00')
@@ -908,7 +908,7 @@ function vDieta() {
   out += gk ? `<div class="bar ${kc > gk ? 'over' : ''}"><i style="width:${Math.min(100, kc / gk * 100)}%"></i></div>${gp ? `<div class="bar thin"><i style="width:${Math.min(100, pt / gp * 100)}%"></i></div>` : ''}` : `<div class="banner">${ic('info-box')}<span>Defina sua meta em Metas e peso. Falta só a idade para calcular.</span></div>`;
   if (cb || ft) out += `<div class="mut">Carboidrato ${Math.round(cb)} g · Gordura ${Math.round(ft)} g</div>`;
   out += `<div class="row"><button class="btn pri" data-a="build" data-v="${guessMeal()}">${ic('plus')}Montar refeição</button>${yms.length && !ms.length ? `<button class="btn" data-a="repday">${ic('repeat')}Repetir ontem</button>` : ''}</div></div>`;
-  out += dietExtra(ms);
+  out += healthMenuCard() + healthBuyCard() + dietExtra(ms);
   MEALS.forEach(m => {
     const items = ms.filter(x => x.meal === m); const yi = yms.filter(x => x.meal === m);
     if (!items.length && m === 'Outro') return;
@@ -973,6 +973,7 @@ function vMetas() {
     out += `<div class="mut">Pese-se 1× por semana, no mesmo horário.</div>`;
   } else out += `<div class="mut">Pese-se 1× por semana, no mesmo horário, para ver a tendência.</div>`;
   out += `</div>`;
+  out += `<div class="card"><h3>Acompanhamento</h3><div class="mut">Segunda de manhã: pesar após ir ao banheiro, antes do café. Cintura a cada 15 dias. Fotos opcionais a cada 4 semanas.</div><button class="btn sm" data-a="trmeasure">Registrar cintura e medidas</button></div>`;
   /* fotos */
   const ph = [...S.photos].sort((a, c2) => a.date.localeCompare(c2.date));
   out += `<div class="card">${sec('camera', 'Fotos de evolução', `<label class="btn sm" for="phfile">${ic('plus')}Foto</label>`)}<input id="phfile" type="file" accept="image/*" data-c="photo" hidden><div class="mut">As fotos ficam só neste aparelho (não entram no backup de texto). Tire na mesma luz, no mesmo lugar, a cada 2 a 4 semanas.</div>`;
@@ -1258,7 +1259,7 @@ function render() { if (rq) return; rq = requestAnimationFrame(() => { rq = 0; r
 function renderNow() {
   chipMem.pos = [...document.querySelectorAll('#view .chips, #top .chips')].map(c => c.scrollLeft);
   const n = new Date(), k = dkey(n), hr = n.getHours();
-  const titles = { hoje: [hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite', `${DF[n.getDay()]}, ${n.getDate()}/${n.getMonth() + 1}`], corpo: ['Corpo', 'Treino de segunda a sexta, dieta e peso'], estudos: ['Estudos', 'Manhã 06h–07h · noite 20h–21h · sábado 09h–12h'], desafios: ['Desafios', 'Detox e melhorar'], mais: ['Mais', 'Jornada, dinheiro, semana e ajustes'] };
+  const titles = { hoje: [hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite', `${DF[n.getDay()]}, ${n.getDate()}/${n.getMonth() + 1}`], corpo: ['Corpo', 'Treino 3x por semana, dieta e evolução'], estudos: ['Estudos', 'Manhã 06h–07h · noite 20h–21h · sábado 09h–12h'], desafios: ['Desafios', 'Detox e melhorar'], mais: ['Mais', 'Jornada, dinheiro, semana e ajustes'] };
   let [h, p] = titles[ui.tab];
   /* migalhas: o título mostra a tela em que você está e o caminho até ela */
   const MN = { jor: 'Jornada', din: 'Dinheiro', prog: 'Semana', eu: 'Eu', hab: 'Missões', cfg: 'Ajustes', vida: 'Mapa da vida', rem: 'Lembretes', loja: 'Loja', rev: 'Revisão', pork: 'Porkinho', exp: 'Quero explorar', laz: 'Tempo livre' };
@@ -1920,7 +1921,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 document.addEventListener('change', e => { const el = e.target.closest('[data-c]'); if (el && C[el.dataset.c]) C[el.dataset.c](el.value, el.dataset.v, el); });
 document.addEventListener('toggle', e => { const d = e.target; if (d.tagName === 'DETAILS' && d.dataset.w) ui.open[d.dataset.w] = d.open; }, true);
 
-dinInit(); euInit(); arvoreInit(); vidaInit(); lvInit(); dietInit(); trInit(); visaoInit(); load(); applyTheme(); save(); render();
+dinInit(); euInit(); arvoreInit(); vidaInit(); lvInit(); dietInit(); healthDietInit(); trInit(); visaoInit(); load(); healthRoutineInit(); applyTheme(); save(); render();
 if (notifs().some(n => n.id.startsWith('g:')) && S.settings.notifSeen !== dkey()) { S.settings.notifSeen = dkey(); save(); notifOpen(); }
 setInterval(() => {
   const s = S.session, t = $('#restTxt'), el = $('#elap');
@@ -2193,4 +2194,13 @@ function conteudoAvisos(today, add) {
       if (k === dkey(addD(new Date(c.publicar + 'T12:00'), 7))) add('c:ret:' + k, k, '09:00', 'Resultado do vídeo', 'Veja taxa de clique e retenção no YouTube Studio.');
     });
   }
+}
+
+function healthRoutineInit(){
+ if(S.flags.healthRoutine3)return;
+ S.flags.healthRoutine3=1;
+ (S.habits||[]).forEach(h=>{if(/^Treino/i.test(h.title))h.days=[1,3,5];});
+ [1,2,3,4,5].forEach(d=>(S.schedule[d]||[]).forEach(b=>{
+ if(b.s==='17:00'&&(/^(Treino|Fim do expediente)/i.test(b.t))){b.t=[1,3,5].includes(d)?'Treino corpo inteiro + esteira (50–55 min)':'Descanso ou caminhada leve (15–20 min)';b.type='flex';}
+ }));
 }
