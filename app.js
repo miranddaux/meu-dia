@@ -1,7 +1,7 @@
 'use strict';
 /* Meu Dia v3 — app pessoal (PWA). Dados ficam só neste aparelho (localStorage; fotos em IndexedDB). */
 const $ = (s, r = document) => r.querySelector(s);
-const APP_V = 'v93';
+const APP_V = 'v96';
 const WEB_PREVIEW = /github\.io$/.test(location.hostname);
 if (WEB_PREVIEW) { const f0 = window.fetch.bind(window); window.fetch = (u, o) => /\.netlify\/functions|netlify\.app/.test(String(u && u.url || u)) ? Promise.reject(new Error('Na versão web, Notion e planilha ficam desligados.')) : f0(u, o); }
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -717,14 +717,14 @@ function vFoco() {
   const hr = new Date().getHours(), cur = hr < 12 ? 'm' : hr < 18 ? 't' : 'n';
   const blocks = FW.map(([w, nm]) => { const l = items.filter(x => x.w === w); if (!l.length && !ed) return ''; return `<div class="card fper ${w === cur ? 'now' : ''}"><div class="row sp"><h3 class="px">${nm}</h3>${w === cur ? '<span class="mut">agora</span>' : ''}</div>${l.map(tile).join('') || '<div class="mut">Nada aqui.</div>'}${ed ? `<button class="btn sm ghost" data-a="focoadd" data-v="${w}">${ic('plus')}Adicionar em ${nm}</button>` : ''}</div>`; }).join('');
   const sl = S.study[new Date().getDay()] || {};
-  const tema = (sl.theme ? `<div class="mut">Estudo de hoje: ${esc(sl.theme)}</div>` : '') + (new Date().getDay() === 3 ? `<div class="mut">Hoje das 15h às 17h: conteúdo (gravar, roteiro ou editar), se der vontade. É opcional.</div>` : '');
+  const tema = (sl.theme ? `<div class="mut">Estudo de hoje: ${esc(sl.theme)}</div>` : '') + '';
   if (fer && !ed) return top + ferBanner(fer);
   const ferB = '';
   const hard = !!S.hardDay[k], night = hr >= 20, care = cuidarCard(k);
   const tools = `<div class="row wrap"><button class="btn sm ghost" data-a="focoed">${ed ? 'Pronto' : 'Editar blocos'}</button><button class="chip" data-a="remadd">${ic('bell')}Novo lembrete</button></div>`;
   if (hard && !ed) return top + `<div class="banner">${ic('shield')}<span>Dia difícil: hoje vale o mínimo. Beba água, faça 1 prioridade se der e cuide de você. O resto fica para outro dia, sem dívida.</span></div>` + care + waterCard(k) + prios + tools;
   const road = S.settings.sync && S.settings.sync.key ? roadCard() : '';
-  return top + ferB + (night ? care : '') + healthHomeCard(k) + waterCard(k) + prios + blocks + tema + road + (night ? '' : care) + tools;
+  return top + ferB + (night ? care : '') + healthHomeCard(k) + waterCard(k) + prios + blocks + tema + guard27Card() + road + (night ? '' : care) + tools;
 }
 function vHoje() {
   const seg = homeModeNav();
@@ -757,7 +757,7 @@ function vHoje() {
     out += acc(w, WH[w], `${done}/${items.length}`, `${w === 'm' ? '<div class="mut">Ordem: oração, cama, estudo, leitura e café.</div>' : ''}${items.map(i => i.study ? `<div class="hab"><div class="t"><span class="hr">06:00</span><b>Estudo:</b> ${esc(st.theme || '—')}${st.next ? `<div class="mut">Próxima ação: ${esc(st.next)}</div>` : ''}${st.link ? `<a href="${esc(st.link)}" target="_blank" rel="noopener">Abrir material</a>` : ''}${pomoMini()}</div>${stBtn(sl.done ? 'done' : '', sl.done ? 'check' : '', 'studydone', undefined, 'Estudo de hoje')}</div>` : mRow(k, i.h)).join('')}<div class="row wrap hedit"><button class="btn sm ghost" data-a="addhabw" data-v="${w}">${ic('plus')}Adicionar</button><button class="btn sm ${ui.hEdit ? '' : 'ghost'}" data-a="hedit" aria-pressed="${!!ui.hEdit}">${ic(ui.hEdit ? 'check' : 'edit')}${ui.hEdit ? 'Pronto' : 'Editar lista'}</button></div>`, w === curW);
   });
   if (!hard) {
-    out += roadCard();
+    out += guard27Card() + roadCard();
     const act = S.challenges.filter(c => !c.arq && (!c.completedAt || c.log[k]));
     out += acc('des', 'Desafios', `${act.filter(c => c.log[k] === 'ok').length}/${act.length} hoje`, `${act.map(c => chRow(c, k)).join('') || '<div class="mut">Sem desafios ativos.</div>'}<div class="row wrap hedit"><button class="btn sm ghost" data-a="addch" data-v="">${ic('plus')}Adicionar</button><button class="btn sm ${ui.chEdit ? '' : 'ghost'}" data-a="chedit" aria-pressed="${!!ui.chEdit}">${ic(ui.chEdit ? 'check' : 'edit')}${ui.chEdit ? 'Pronto' : 'Editar lista'}</button></div>`, false);
   }
@@ -1923,7 +1923,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 document.addEventListener('change', e => { const el = e.target.closest('[data-c]'); if (el && C[el.dataset.c]) C[el.dataset.c](el.value, el.dataset.v, el); });
 document.addEventListener('toggle', e => { const d = e.target; if (d.tagName === 'DETAILS' && d.dataset.w) ui.open[d.dataset.w] = d.open; }, true);
 
-dinInit(); euInit(); arvoreInit(); vidaInit(); lvInit(); dietInit(); healthDietInit(); healthActionsInit(); trInit(); visaoInit(); load(); healthRoutineInit(); applyTheme(); save(); render();
+dinInit(); euInit(); arvoreInit(); vidaInit(); lvInit(); dietInit(); healthDietInit(); healthActionsInit(); guard27ActionsInit(); trInit(); visaoInit(); load(); healthRoutineInit(); guard27Init(); applyTheme(); save(); render();
 if (notifs().some(n => n.id.startsWith('g:')) && S.settings.notifSeen !== dkey()) { S.settings.notifSeen = dkey(); save(); notifOpen(); }
 setInterval(() => {
   const s = S.session, t = $('#restTxt'), el = $('#elap');
@@ -2160,7 +2160,7 @@ function agendaAvisos() {
   }
   (S.reminders || []).filter(r => !r.done && r.date >= today && r.date <= dkey(addD(new Date(today + 'T12:00'), 9))).forEach(r => add('rem:' + r.id, r.date, r.time || '09:00', r.title, r.note || 'Lembrete do Meu Dia.'));
   (roadLoad().items || []).filter(x => x.status !== 'Concluído' && !roadOff(x.id) && x.date >= today && x.date <= dkey(addD(new Date(today + 'T12:00'), 9))).forEach(x => add('road:' + x.id, x.date, '08:00', 'Roadmap: ' + x.title, [x.tipo,x.cat,x.crit].filter(Boolean).join(' · ') || 'Tarefa do Roadmap no Notion.'));
-  conteudoAvisos(today, add);
+  // Old content reminders superseded by commercial plan; personal/financial reminders preserved.
   const seen = new Set(); return out.filter(x => !seen.has(x.id) && seen.add(x.id));
 }
 async function pushAgenda(quiet) {
