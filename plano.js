@@ -2,35 +2,36 @@
    Dados estáticos + avisos semeados em S.reminders (uma vez, sem apagar nada).
    Datas de ENEM 2027/SISU 2028 ainda NÃO verificadas: conferir no edital do Inep. */
 const PLANO_MESES = [
-  { m:'2026-11', nome:'Novembro 2026', nivel:1, h:'~2h', foco:'Plano novo (17/11): prioridade é ganhar dinheiro na área. Manhã: Produto/UX (livro) + UI Boost, inglês, front-end Udemy, IA e Agentes, inglês 2 + revisão. Noite (~30 min, por conhecimento, uma matéria por vez): seg matemática, ter português, qua matemática, qui o rodízio de natureza/humanas.', ev:[
+  { m:'2026-11', nome:'Novembro 2026', nivel:1, h:'~2h', foco:'Plano novo (17/11): prioridade é ganhar dinheiro na área. Manhã: Produto/UX (livro) + UI Boost, inglês, front-end Udemy, IA e Agentes, inglês 2 + revisão. Noite (~30 min, por conhecimento, uma matéria por vez): seg matemática, qua português/redação, qui o rodízio de natureza/humanas.', ev:[
     ['2026-11-26','IA · AI for Everyone (começa o bloco de IA da quinta)','aula'],['2026-11-30','Mini-prova: Articulando Decisões de Design','prova']] },
-  { m:'2026-12', nome:'Dezembro 2026', nivel:1, h:'~2h', foco:'Claude Code na quinta. Semana leve de 21 a 27/12 e férias de 28/12 a 03/01 (só inglês, se quiser).', ev:[
-    ['2026-12-03','IA · Claude Code 101 (Claude Academy)','aula'],['2026-12-05','Prova rank C · HTML e CSS','prova'],['2026-12-17','IA · Claude Code in Action','aula']] },
-  { m:'2027-01', nome:'Janeiro 2027', nivel:1, h:'~2h', foco:'MCP e Agent Skills na quinta. Python fecha o rank D. Defesa oral de case.', ev:[
-    ['2027-01-09','Defesa oral gravada de 1 case (5 min)','prova'],['2027-01-14','IA · Introdução ao MCP','aula'],['2027-01-16','Prova rank D · Python','prova'],['2027-01-27','Meu PIM · quiz em Python (leve)','pim'],['2027-01-28','IA · Agent Skills (criar 1 skill própria)','aula']] },
-  { m:'2027-02', nome:'Fevereiro 2027', nivel:2, h:'~2h', foco:'PIM 2027.1 começa: projeto de IA que resolve um problema real (agente de métricas da Disco, se o Vini aprovar; senão, ferramenta própria publicada).', ev:[
-    ['2027-02-06','PIM 2027.1 · escopo do projeto de IA','pim'],['2027-02-11','IA · Subagents','aula'],['2027-02-25','IA · Agentic AI (DeepLearning.AI)','aula']] },
-  { m:'2027-03', nome:'Março 2027', nivel:2, h:'~2h', foco:'Certificação de IA. Prazo final para vaga melhor (meta de mar/2027).', ev:[
-    ['2027-03-04','IA · testar o Cursor num projeto pequeno','aula'],['2027-03-25','Prova Claude Certified Associate (CCAO-F)','prova']] },
-  { m:'2027-04', nome:'Abril 2027', nivel:2, h:'~2h', foco:'Inglês: primeira gravação de apresentação pessoal. PIM 2027.1 em construção (sábado).', ev:[
-    ['2027-04-24','Inglês · me apresentar em 60 s (gravado)','prova']] },
-  { m:'2027-05', nome:'Maio 2027', nivel:2, h:'~2h', foco:'PIM 2027.1 com usuários reais testando. ENEM só por conhecimento.', ev:[] },
-  { m:'2027-06', nome:'Junho 2027', nivel:2, h:'~2h', foco:'Entregar e publicar o PIM 2027.1. Decidir se faz o ENEM 2027 (sem aumentar carga).', ev:[
-    ['2027-06-12','PIM 2027.1 · entrega (publicado, demo + 1 página)','pim'],['2027-06-19','Inglês · 1ª entrevista simulada curta (10 min)','prova'],['2027-06-30','Decidir: faço o ENEM 2027? (só por conhecimento)','gate']] },
-  { m:'2027-07', nome:'Julho 2027', nivel:2, h:'~2h', foco:'Rank B de JavaScript e apresentação de case com métricas.', ev:[
+  { m:'2026-12', nome:'Dezembro 2026', nivel:1, h:'~2h', foco:'Rotina nova (08/12). Vitrine comercial até 19/12 e portfólio XP fechado até 20/12. Semana leve 14–20/12. Férias 21/12 a 03/01, sem cobrança.', ev:[
+    ['2026-12-10','IA · Claude Code 101 (Anthropic Academy)','aula'],['2026-12-17','IA · Claude Code in Action','aula'],['2026-12-19','Vitrine comercial (freelas) no ar','prova'],['2026-12-20','Portfólio XP v1 fechado: domínio e teste','prova']] },
+  { m:'2027-01', nome:'Janeiro 2027', nivel:1, h:'~2h', foco:'Começam as abordagens: 1 por dia útil (12h30), 20 no mês. Python fecha o rank D. 2º case (Navaja) no portfólio XP.', ev:[
+    ['2027-01-09','Defesa oral gravada de 1 case (5 min)','prova'],['2027-01-14','IA · Introdução ao MCP','aula'],['2027-01-16','Prova rank D · Python','prova'],['2027-01-25','Portfólio XP · 2º case (Navaja) publicado','prova'],['2027-01-28','IA · Agent Skills','aula']] },
+  { m:'2027-02', nome:'Fevereiro 2027', nivel:2, h:'~2h', foco:'PIM 2027.1 começa: Revisor de estudos com IA (Python + JavaScript + RAG). Python Mundo 2 no sábado. Rank C de HTML e CSS.', ev:[
+    ['2027-02-01','Mentoria real (ADPList): defesa de case','prova'],['2027-02-06','PIM 2027.1 · confirmar escopo','pim'],['2027-02-11','IA · Subagents','aula'],['2027-02-20','Prova rank C · HTML e CSS','prova'],['2027-02-25','IA · Agentic AI (DeepLearning.AI)','aula']] },
+  { m:'2027-03', nome:'Março 2027', nivel:2, h:'~2h', foco:'IBM termina; a quinta passa para IA (LLM e RAG). Meta da vaga de pleno em 31/03.', ev:[
+    ['2027-03-01','Negociação de salário com pessoa real','prova'],['2027-03-18','IA · Building with the Claude API','aula'],['2027-03-25','Verificar se as provas Claude abriram para pessoa física','gate'],['2027-03-31','Meta: vaga de Product Designer pleno','gate']] },
+  { m:'2027-04', nome:'Abril 2027', nivel:2, h:'~2h', foco:'Quinta: fundamentos de LLM e embeddings. Sábado: listas e tuplas em Python. PIM em construção.', ev:[
+    ['2027-04-01','IA · Fundamentos de LLM e embeddings','aula'],['2027-04-24','Inglês · me apresentar em 60 s (gravado)','prova']] },
+  { m:'2027-05', nome:'Maio 2027', nivel:2, h:'~2h', foco:'Quinta: RAG na prática (alimenta o PIM). JavaScript com fetch e APIs na quarta.', ev:[
+    ['2027-05-06','IA · RAG na prática','aula']] },
+  { m:'2027-06', nome:'Junho 2027', nivel:2, h:'~2h', foco:'Entregar o PIM 2027.1. Quinta: agentes e avaliação de respostas. Gate de junho (ENEM e moradia).', ev:[
+    ['2027-06-03','IA · Tool calling, agentes e avaliação','aula'],['2027-06-12','PIM 2027.1 · entrega (publicado, demo + 1 página)','pim'],['2027-06-19','Inglês · entrevista simulada','prova'],['2027-06-21','Entrevista em inglês com pessoa real','prova'],['2027-06-30','Gate de junho: ENEM/faculdade e moradia','gate']] },
+  { m:'2027-07', nome:'Julho 2027', nivel:2, h:'~2h', foco:'Rank B de JavaScript e case com métricas. Férias 19/07 a 01/08, sem estudo.', ev:[
     ['2027-07-03','Prova rank B · JavaScript, DOM e Git','prova'],['2027-07-10','Apresentar case com métricas (10 min)','prova']] },
-  { m:'2027-08', nome:'Agosto 2027', nivel:2, h:'~2h', foco:'PIM 2027.2: evoluir o projeto de IA com métricas reais.', ev:[
-    ['2027-08-05','IA · Hugging Face Agents Course','aula'],['2027-08-07','PIM 2027.2 · escopo (evoluir o projeto com métricas)','pim']] },
-  { m:'2027-09', nome:'Setembro 2027', nivel:2, h:'~2h', foco:'Ritmo normal. Nada de reta final de ENEM pesada.', ev:[] },
-  { m:'2027-10', nome:'Outubro 2027', nivel:2, h:'~2h', foco:'Ritmo normal.', ev:[] },
-  { m:'2027-11', nome:'Novembro 2027', nivel:2, h:'~2h', foco:'Rank A de React. ENEM só se decidiu fazer em junho.', ev:[
+  { m:'2027-08', nome:'Agosto 2027', nivel:2, h:'~2h', foco:'React no front-end, estruturas de dados no sábado e PIM 2027.2 (versão com métricas).', ev:[
+    ['2027-08-05','IA · Hugging Face Agents Course','aula'],['2027-08-07','PIM 2027.2 · escopo','pim']] },
+  { m:'2027-09', nome:'Setembro 2027', nivel:2, h:'~2h', foco:'React e como a web funciona (HTTP, APIs). Ritmo normal.', ev:[] },
+  { m:'2027-10', nome:'Outubro 2027', nivel:2, h:'~2h', foco:'React II com TypeScript básico.', ev:[] },
+  { m:'2027-11', nome:'Novembro 2027', nivel:2, h:'~2h', foco:'Rank A de React. Estruturas de dados fecham no sábado.', ev:[
     ['2027-11-27','Prova rank A · React e componentização','prova']] },
-  { m:'2027-12', nome:'Dezembro 2027', nivel:2, h:'leve', foco:'Entrega do PIM 2027.2 e entrevista simulada completa em inglês.', ev:[
+  { m:'2027-12', nome:'Dezembro 2027', nivel:2, h:'leve', foco:'Entrega do PIM 2027.2. Começa SQL e o Projeto Final (API + SQL + tela).', ev:[
     ['2027-12-11','PIM 2027.2 · entrega (demo + 1 página)','pim'],['2027-12-18','Inglês · entrevista simulada completa','prova']] }
 ];
 const PLANO_ANOS = [
   ['Regra do PIM','2 PIM por ano, um por semestre (jan–jun e ago–dez). Tema: IA e produto, sempre resolvendo um problema real, publicado para as pessoas usarem. Leve: sábados, entrega curta (demo + 1 página).'],
-  ['PIM 2027','2027.1 (entrega 12/06): projeto de IA (agente de métricas da Disco, se o Vini aprovar; senão, ferramenta própria). 2027.2 (entrega 11/12): evoluir com métricas.'],
+  ['PIM 2027','2027.1 (entrega 12/06): Revisor de estudos com IA, usando só o que estudo no ciclo (Python, JavaScript com fetch e RAG). 2027.2 (entrega 11/12): versão com métricas. O recomendador de temas Shopify é ferramenta da Disco, fora do PIM.'],
   ['Jan–Fev 2028','Se fez o ENEM: ver nota e opções (SISU/bolsa). Faculdade não é prioridade; já tenho diploma superior.'],
   ['PIM 2028','Dois PIM com código (API, SQL, tela no ar). TCC do ciclo: projeto final no ar (ANIMAE ou projeto do bloco de IA).'],
   ['PIM 2029','Dois PIM leves; o 2.º pode virar peça do portfólio. Projetos como Product Engineer no trabalho.'],
@@ -38,8 +39,8 @@ const PLANO_ANOS = [
   ['PIM 2031','Dois PIM. Posição de Product Engineer ou especialização.'],
   ['2032+','Carreira internacional e/ou concurso, conforme o resultado de cada etapa.']
 ];
-const PLANO_TETO = 'Teto: 2–3h de estudo por dia, contando tudo. Prioridade: ganhar dinheiro na área (vaga melhor, inglês, IA). Manhã (6h–7h): carreira, código, IA e inglês. Noite (20h, uma matéria por vez): seg matemática, ter português, qua matemática, qui o rodízio. ENEM como conhecimento, ~30 min; se passar, tudo bem. Trabalho, sono, treino, espiritual e casal não entram na conta.';
-const PLANO_SEMANA = [['Seg','Manhã Produto/UX (livro) + UI Boost até o certificado · Noite Matemática'],['Ter','Manhã Inglês 1 (escuta e fala) · Noite Português'],['Qua','Manhã Front-end (aula da Udemy) · Noite Matemática'],['Qui','Manhã IA e Agentes (Claude Academy + projeto prático) · Noite só o rodízio de Natureza/Humanas (abaixo)'],['Sex','Manhã Inglês 2 (leitura e escrita) + revisão da semana, 1h a 1h30 · Noite livre (Nayara)'],['Sáb','09h–10h Python · 10h–12h portfólio e candidaturas (PIM leve quando houver)'],['Dom','Livre. Oficina (hardware) como hobby, sem meta'],['Provas','Carreira: ranks de código, defesa de case, certificação de IA (mar/27) e inglês (abr, jun e dez/27). ENEM pesado pausado (decisão em jun/27).']];
+const PLANO_TETO = 'Rotina de 08/12/2026. Teto: 2–3h de estudo por dia, contando tudo. Prioridade: ganhar dinheiro na área (vaga melhor, freelas, inglês, IA). Manhã (6h–7h): carreira, inglês, front-end e IA. Noite (19h15–20h): seg Matemática, qua Português, qui rodízio. Depois das 20h: livre. Domingo livre. Trabalho, sono, treino, espiritual e casal não entram na conta.';
+const PLANO_SEMANA = [['Seg','06h–06h40 portfólio + 06h40–07h até 2 candidaturas · 12h30 1 abordagem · 17h treino · 19h15 Matemática'],['Ter','06h–07h Inglês (escuta e fala) · 12h30 1 abordagem · noite livre'],['Qua','06h–07h Front-end · 12h30 1 abordagem · 17h treino · 19h15 Português/redação'],['Qui','06h–07h IBM + curso Claude (depois: IA) · 12h30 1 abordagem · 19h15 rodízio Natureza/Humanas'],['Sex','06h–07h30 treino · 07h50–08h50 Inglês 2 + revisão (mini prova + Anki) · 12h30 follow-ups · noite livre (Nayara)'],['Sáb','08h30–09h45 Python · 10h–12h Oficina · 14h–17h freela OU template (opcional, combinado)'],['Dom','Livre com a Nayara'],['Comercial','1 abordagem por dia útil (lista do Sales Radar no CRM do Notion). Freela pago antes de template.']];
 const PLANO_NIVEIS = ['Aprendiz', 'Escudeiro', 'Cavaleiro', 'Veterano', 'Mestre'];
 const PLANO_RODIZIO = [['Natureza','Biologia (ecologia e corpo humano)'],['Humanas','Geografia (mapas, clima e população)'],['Natureza','Química (matéria, misturas e reações simples)'],['Humanas','História (Brasil e mundo, linha do tempo)'],['Natureza','Física (energia, eletricidade e movimento)'],['Humanas','Filosofia e Sociologia (conceitos e cidadania)']];
 function planoRodizio(date) {
@@ -85,6 +86,15 @@ function planoAjusteV2() {
   if (S.flags.planoBase78) return;
   S.flags.planoBase78 = 1;
   /* troca só os avisos que eu mesmo semeei e que ainda não foram concluídos */
+  S.reminders = (S.reminders || []).filter(r => !(String(r.id || '').startsWith('plano-') && !r.done));
+  S.flags.planoNov26 = 0;
+  planoSeed();
+}
+/* 08/12/2026 (v97): troca os avisos semeados pelo plano da rotina nova (só os meus, ainda não concluídos). */
+function planoAjusteV4() {
+  S.flags = S.flags || {};
+  if (S.flags.planoRotina0812) return;
+  S.flags.planoRotina0812 = 1;
   S.reminders = (S.reminders || []).filter(r => !(String(r.id || '').startsWith('plano-') && !r.done));
   S.flags.planoNov26 = 0;
   planoSeed();
