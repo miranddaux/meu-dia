@@ -104,11 +104,11 @@ function g27Rotina0812() {
     if(day===5){
       const st=a.find(x=>x.study===1&&x.s==='06:00'&&x.e==='07:00'), cafe=at(a,'07:00','07:30',/^Leitura e caf/), flex=at(a,'07:30','08:00',/^Tempo flex/), hig=at(a,'08:00','09:00',/^Higiene/);
       if(st&&cafe&&flex&&hig){
-        st.s='07:30'; st.e='08:45'; st.t='Inglês 2 + revisão da semana (mini prova + Anki)';
-        cafe.s='07:15'; cafe.e='07:30'; cafe.t='Banho e café';
-        hig.s='08:45'; hig.t='Me arrumar e preparar para trabalhar';
+        st.s='07:50'; st.e='08:50'; st.t='Inglês 2 + revisão da semana (mini prova + Anki)';
+        cafe.s='07:30'; cafe.e='07:50'; cafe.t='Banho e café';
+        hig.s='08:50'; hig.t='Me arrumar e preparar para trabalhar';
         a.splice(a.indexOf(flex),1);
-        a.push(b('06:00','07:15','Treino (sexta de manhã)','flex',{g27:1}));
+        a.push(b('06:00','07:30','Treino (sexta de manhã)','flex',{g27:1}));
       }
       const gym=a.find(x=>/^Treino/i.test(x.t)&&tm(x.s)>=tm('16:30'));
       if(gym){ gym.t='Fim do expediente: livre'; gym.type='livre'; }
