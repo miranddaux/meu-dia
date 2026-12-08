@@ -6,10 +6,10 @@ const G27_STEPS = {
   Shopify: ['Pesquisa e requisitos','Design / Figma','Base e componentes Liquid','Páginas e compra funcional','QA e documentação','Submissão para revisão','Aprovação e publicação']
 };
 const G27_CATALOG = [
- ['fr-01','Beauty Studio','Framer'],['fr-02','Auto Service','Framer'],['fr-03','Build Studio','Framer'],['fr-04','Digital Studio','Framer'],
+ ['fr-04','Digital Studio (grátis)','Framer'],['fr-01','Beauty Studio','Framer'],['fr-02','Auto Service','Framer'],['fr-05','Food Studio (grátis)','Framer'],['fr-03','Build Studio','Framer'],
  ['sh-01','Essence Commerce','Shopify'],['sh-02','Apparel Commerce','Shopify'],['sh-03','Tech Commerce','Shopify'],['sh-04','Food Commerce','Shopify']
 ];
-const g27Vacation = k => k >= '2026-12-21' && k <= '2027-01-03';
+const g27Vacation = k => (k >= '2026-12-21' && k <= '2027-01-03') || (k >= '2027-07-19' && k <= '2027-08-01');
 const g27Progress = p => Math.round(100 * Math.min(p.done.length,G27_STEPS[p.platform].length)/G27_STEPS[p.platform].length);
 const g27State = () => {
   if (!S.commercial2027 || !Array.isArray(S.commercial2027.projects)) {
@@ -85,7 +85,43 @@ function g27Routine() {
   if(!(S.habits||[]).some(h=>h.title==='Oficina (sábado)')) S.habits.push(hb('Oficina (sábado)','m',[6],1,0,6,'10:00'));
   f.guardiao2027Routine=1;
 }
-function guard27Init(){g27State();g27Routine();}
+/* 08/12/2026 (v97): rotina nova. Só mexe em blocos padrão reconhecidos; blocos criados por mim e históricos ficam como estão. */
+function g27Rotina0812() {
+  const f=S.flags||(S.flags={}); if(f.rotina0812) return; f.rotina0812=1;
+  const sc=S.schedule||{}, study=S.study||{};
+  const at=(a,s,e,re)=>a.find(x=>x.s===s&&x.e===e&&(!re||re.test(x.t)));
+  for (const day of [1,2,3,4,5]) {
+    const a=sc[day]; if(!Array.isArray(a)) continue;
+    /* almoço: prospecção antes do cochilo (12h30–12h50) */
+    const lunch=at(a,'12:00','12:45',/^Almo/), nap=at(a,'12:45','13:00',/^Cochilo/), d1=at(a,'13:00','13:05',/^Descanso/), pr=at(a,'13:05','13:25',/^Prospec/), d2=at(a,'13:25','13:45',/^Descanso/);
+    if(lunch&&nap&&d1&&pr&&d2){ lunch.e='12:30'; pr.s='12:30'; pr.e='12:50'; nap.s='12:50'; nap.e='13:05'; d1.s='13:05'; d1.e='13:45'; a.splice(a.indexOf(d2),1); }
+    /* noite: estudo 19h15–20h, jantar antes, depois das 20h livre */
+    if(day===1||day===3||day===4){
+      const gap=at(a,'18:40','19:15'), din=at(a,'19:15','20:00',/^Banho e jantar/), st=a.find(x=>x.study===2&&x.s==='20:00'&&x.e==='21:00'), fr=at(a,'21:00','22:00');
+      if(gap&&gap.type==='livre'&&din&&st){ din.s='18:40'; din.e='19:15'; a.splice(a.indexOf(gap),1); st.s='19:15'; st.e='20:00'; if(fr&&fr.type==='livre') fr.s='20:00'; else a.push(b('20:00','21:00','Tempo livre','livre',{g27:1})); }
+    }
+    /* sexta: treino de manhã, inglês 2 + revisão depois do café, tarde sem treino */
+    if(day===5){
+      const st=a.find(x=>x.study===1&&x.s==='06:00'&&x.e==='07:00'), cafe=at(a,'07:00','07:30',/^Leitura e caf/), flex=at(a,'07:30','08:00',/^Tempo flex/), hig=at(a,'08:00','09:00',/^Higiene/);
+      if(st&&cafe&&flex&&hig){
+        st.s='07:30'; st.e='08:45'; st.t='Inglês 2 + revisão da semana (mini prova + Anki)';
+        cafe.s='07:15'; cafe.e='07:30'; cafe.t='Banho e café';
+        hig.s='08:45'; hig.t='Me arrumar e preparar para trabalhar';
+        a.splice(a.indexOf(flex),1);
+        a.push(b('06:00','07:15','Treino (sexta de manhã)','flex',{g27:1}));
+      }
+      const gym=a.find(x=>/^Treino/i.test(x.t)&&tm(x.s)>=tm('16:30'));
+      if(gym){ gym.t='Fim do expediente: livre'; gym.type='livre'; }
+    }
+    a.sort((x,y)=>tm(x.s)-tm(y.s));
+  }
+  const set=(d,k,re,v)=>{ if(study[d]&&re.test(study[d][k]||'')) study[d][k]=v; };
+  set(1,'theme',/^(Produto|UI Boost)/i,'Carreira: portfólio (40 min) + até 2 candidaturas (20 min)');
+  set(4,'theme',/^(IA|IBM)/i,'IBM UX (40 min) + curso Claude (20 min); depois da IBM: IA (LLM, RAG, agentes)');
+  set(5,'theme',/^Inglês 2/i,'Inglês 2 (leitura e escrita) + revisão: mini prova + Anki');
+  for(const h of S.habits||[]){ if(h.title==='Cochilo com alarme'&&h.at==='12:45') h.at='12:50'; if(h.title==='Banho e jantar'&&h.at==='19:15') h.at='18:40'; }
+}
+function guard27Init(){g27State();g27Routine();g27Rotina0812();}
 function guard27Card(){
   const k=dkey(), c=g27State(), p=c.projects.find(x=>x.id===c.activeId);
   if(g27Vacation(k)||new Date().getDay()===0||S.hardDay[k]) return '';
