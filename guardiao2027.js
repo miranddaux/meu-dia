@@ -121,7 +121,37 @@ function g27Rotina0812() {
   set(5,'theme',/^Inglês 2/i,'Inglês 2 (leitura e escrita) + revisão: mini prova + Anki');
   for(const h of S.habits||[]){ if(h.title==='Cochilo com alarme'&&h.at==='12:45') h.at='12:50'; if(h.title==='Banho e jantar'&&h.at==='19:15') h.at='18:40'; }
 }
-function guard27Init(){g27State();g27Routine();g27Rotina0812();}
+/* 15/12/2026 (v98): concurso é o Plano A. Só troca textos e blocos padrão reconhecidos; nada seu é apagado. */
+function g27Concurso1512() {
+  const f=S.flags||(S.flags={}); if(f.concurso1512) return; f.concurso1512=1;
+  const sc=S.schedule||{}, study=S.study||{};
+  for(const day of [1,2,3,4,5]) for(const x of (Array.isArray(sc[day])?sc[day]:[])){
+    if(/^Prospecção/.test(x.t)&&x.g27){ if(day===1) x.t='Prospecção: 1 por semana (opcional)'; else x.t='Descanso livre'; x.type='livre'; }
+    if(/caminhada ou ANIMAE/.test(x.t)) x.t='Fim do expediente: livre ou caminhada';
+    if(x.t==='Estudo da noite (ENEM, base)') x.t='Estudo da noite (concurso, base)';
+    if(x.t==='Inglês 2 + revisão da semana (mini prova + Anki)') x.t='Inglês 2 + questões da semana (concurso e Anki)';
+  }
+  for(const x of (Array.isArray(sc[6])?sc[6]:[])){
+    if(/^Python Guanabara/.test(x.t)) x.t='Python (desde 03/04, alterna com o PIM)';
+    if(x.t==='Oficina: hardware e eletrônica') { x.t='Oficina (hobby, opcional)'; x.type='livre'; }
+    if(/^Tarde livre; freela OU template/.test(x.t)) x.t='Tarde livre · 14h IBM até 06/02, depois 1 template até abril';
+  }
+  const set=(d,k,re,v)=>{ if(study[d]&&re.test(study[d][k]||'')) study[d][k]=v; };
+  set(1,'theme',/^(Carreira: portf|Produto|UI Boost)/i,'UI Boost (até 06/02); depois concurso: informática e lógica');
+  set(1,'night',/^Matem/i,'Matemática (concurso)');
+  set(3,'night',/^Portugu/i,'Português e redação (concurso)');
+  set(4,'theme',/^(IBM|IA)/i,'IBM (até 06/02); depois concurso: administração e direito');
+  set(5,'theme',/^Inglês 2/i,'Inglês 2 + questões da semana (concurso e Anki)');
+  set(6,'theme',/^Python/i,'Python (75 min); desde 03/04, um sábado é do PIM');
+  for(const h of S.habits||[]){
+    if(h.title==='Candidaturas (segunda)'&&h.days.join()==='1'&&h.at==='06:30'){ h.title='Até 2 boas candidaturas (semana)'; h.at='12:30'; h.when='t'; }
+    if(h.title==='Oficina (sábado)'&&h.days.join()==='6') h.days=[];
+  }
+  S.tracks=S.tracks||[];
+  const ia=S.tracks.find(t=>t.name==='IA e Agentes'); if(ia&&/Claude/.test(ia.now||'')) ia.now='Pausada. 1 curso do Claude, só se sobrar tempo depois da IBM';
+  if(!S.tracks.some(t=>/^Concurso/.test(t.name))) S.tracks.unshift({id:uid(),group:'Formação principal',name:'Concurso público (Plano A)',link:'https://app.notion.com/p/3f634785429b81a09a1ff1585e2ff8c8',now:'COREN-SP: prova em 07/03/2027'});
+}
+function guard27Init(){g27State();g27Routine();g27Rotina0812();g27Concurso1512();}
 function guard27Card(){
   const k=dkey(), c=g27State(), p=c.projects.find(x=>x.id===c.activeId);
   if(g27Vacation(k)||new Date().getDay()===0||S.hardDay[k]) return '';
