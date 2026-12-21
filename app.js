@@ -1,7 +1,7 @@
 'use strict';
 /* Meu Dia v3 — app pessoal (PWA). Dados ficam só neste aparelho (localStorage; fotos em IndexedDB). */
 const $ = (s, r = document) => r.querySelector(s);
-const APP_V = 'v98';
+const APP_V = 'v99';
 const WEB_PREVIEW = /github\.io$/.test(location.hostname);
 if (WEB_PREVIEW) { const f0 = window.fetch.bind(window); window.fetch = (u, o) => /\.netlify\/functions|netlify\.app/.test(String(u && u.url || u)) ? Promise.reject(new Error('Na versão web, Notion e planilha ficam desligados.')) : f0(u, o); }
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -570,7 +570,7 @@ function hydratePhotos() {
 /* ---------- helpers ---------- */
 const sched = dow => { const fer = dow === new Date().getDay() && feriado(); if (fer) return [{ id: 'fer', s: '00:00', e: '23:59', t: `Feriado (${fer}): dia livre`, type: 'livre', virt: 1 }]; return [...(S.schedule[dow] || [])].sort((a, c) => tm(a.s) - tm(c.s)); };
 const ferBanner = fer => `<div class="card ferd"><h2 class="px">${ic('sun')}<span>Feriado: ${esc(fer)}</span></h2><p>Hoje não tem nada para fazer. Sem tarefas, sem horários, sem cobrança. Descanse.</p><button class="btn sm ghost" data-a="semferiado">Vou trabalhar hoje</button></div>`;
-const bt = (x, dow) => x.study === 2 ? `ENEM (noite): ${(S.study[dow] && S.study[dow].night) || 'base'}` : x.study ? `Estudo: ${(S.study[dow] && S.study[dow].theme) || 'tema do dia'}` : x.t;
+const bt = (x, dow) => x.coren27 ? x.t : x.study === 2 ? `Estudo (noite): ${(S.study[dow] && S.study[dow].night) || 'base'}` : x.study ? `Estudo: ${(S.study[dow] && S.study[dow].theme) || 'tema do dia'}` : x.t;
 const TL = { fixo: 'fixo', flex: 'flexível', livre: 'livre' };
 const TLI = { fixo: 'pin', flex: 'sync', livre: 'cloud-sun' };
 const ST = ['', 'done', 'partial', 'postponed', 'na'];
