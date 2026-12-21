@@ -250,7 +250,7 @@ function posProvaCoren2027(){
 function guard27Init(){g27State();g27Routine();g27Rotina0812();g27Concurso1512();operacaoCoren2027();posProvaCoren2027();if(typeof planoAjusteV6==='function')planoAjusteV6();}
 function guard27Card(){
   const k=dkey(), c=g27State(), p=c.projects.find(x=>x.id===c.activeId);
-  if(g27Vacation(k)||(k>=COREN_INICIO&&k<=COREN_PROVA)||new Date().getDay()===0||S.hardDay[k]) return '';
+  if(g27Vacation(k)||(k>='2026-12-18'&&k<=COREN_PROVA)||new Date().getDay()===0||S.hardDay[k]) return '';
   const catalog=c.projects.map(x=>{
     const status=x.done.length===G27_STEPS[x.platform].length?'Publicado (registrado)':x.id===c.activeId?'Em produção':x.done.length?'Pausado':'Backlog';
     return '<div class="item"><div class="t"><b>'+esc(x.name)+'</b><div class="mut">'+esc(x.platform)+' · '+esc(status)+' · '+g27Progress(x)+'%</div></div>'+(!c.activeId&&status!=='Publicado (registrado)'?'<button class="btn sm ghost" data-a="g27start" data-v="'+esc(x.id)+'">Iniciar</button>':'')+'</div>';
