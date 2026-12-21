@@ -163,7 +163,7 @@ const COREN_MATERIAS={
 };
 function operacaoCoren2027(){
   const f=S.flags||(S.flags={});
-  if(f.operacaoCoren2027 || dkey()>COREN_PROVA)return;
+  if(f.operacaoCoren2027 || dkey()<COREN_INICIO || dkey()>COREN_PROVA)return;
   f.operacaoCoren2027=1;
   const sc=S.schedule||{},study=S.study||{};
   const overlap=(x,s,e)=>x&&tm(x.s)<tm(e)&&tm(s)<tm(x.e);
