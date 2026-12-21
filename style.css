@@ -520,3 +520,14 @@ main#view{gap:16px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .con-panel,:root:not([data-theme=light]) .con-slot,:root:not([data-theme=light]) .con-day{border-color:#385249}:root:not([data-theme=light]) .con-day.is-on{background:#2a5842;color:#eef5f0}:root:not([data-theme=light]) .con-day.is-on span{color:#eef5f0}:root:not([data-theme=light]) .con-weeknav,:root:not([data-theme=light]) .con-message{background:#23332e}}
 @media(max-width:420px){.con-panel,.con-hero{padding:15px}.con-hero h2{font-size:23px}.con-slot{gap:8px;padding:10px}.con-when{width:59px;font-size:11px}.con-slot-body>b{font-size:14px}.con-day{min-height:60px}.con-day b{font-size:14px}.con-weeknav span{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.con-progress>span{transition:none}}
+
+
+/* v101 · métricas e alvo de toque no mobile */
+.con-stat{display:grid;gap:2px;min-width:0}
+.con-stat b{font-size:26px;line-height:1.15}
+.con-stat span{font-size:12px;color:var(--mut)}
+.con-day:focus-visible,.con-mark:focus-visible,.con-weeknav button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:420px){
+ .con-days{grid-template-columns:repeat(7,minmax(44px,1fr));overflow-x:auto;scrollbar-width:thin;padding:2px 0 6px}
+ .con-day{min-height:60px}
+}
