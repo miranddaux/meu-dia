@@ -204,6 +204,14 @@ function defaults() {
 }
 function dropOnly() { const k = dkey(); if (S.habits) S.habits = S.habits.filter(h => !h.only || h.only >= k); }
 function load() {
+  // v99: conservar uma cópia local do estado anterior à migração, uma única vez.
+  // A cópia é privada deste navegador, não é enviada ao GitHub, Netlify ou Notion.
+  // Ela não substitui o backup JSON exportado pelo usuário.
+  try {
+    const prior = localStorage.getItem(KEY);
+    const backupKey = 'meudia_pre_v99_backup';
+    if (prior && !localStorage.getItem(backupKey)) localStorage.setItem(backupKey, prior);
+  } catch (e) { console.warn('Backup local pré-v99 indisponível; exporte o JSON manualmente.', e); }
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
   const d = defaults(), ds = d.settings, dc = ds.calc, dsy = ds.sync, dpm = ds.pom;
