@@ -9,7 +9,7 @@ const G27_CATALOG = [
  ['fr-04','Digital Studio (grátis)','Framer'],['fr-01','Beauty Studio','Framer'],['fr-02','Auto Service','Framer'],['fr-05','Food Studio (grátis)','Framer'],['fr-03','Build Studio','Framer'],
  ['sh-01','Essence Commerce','Shopify'],['sh-02','Apparel Commerce','Shopify'],['sh-03','Tech Commerce','Shopify'],['sh-04','Food Commerce','Shopify']
 ];
-const g27Vacation = k => (k >= '2026-12-21' && k <= '2027-01-03') || (k >= '2027-07-19' && k <= '2027-08-01');
+const g27Vacation = k => (k >= '2026-12-18' && k <= '2027-01-03') || (k >= '2027-07-19' && k <= '2027-08-01');
 const g27Progress = p => Math.round(100 * Math.min(p.done.length,G27_STEPS[p.platform].length)/G27_STEPS[p.platform].length);
 const g27State = () => {
   if (!S.commercial2027 || !Array.isArray(S.commercial2027.projects)) {
@@ -151,10 +151,106 @@ function g27Concurso1512() {
   const ia=S.tracks.find(t=>t.name==='IA e Agentes'); if(ia&&/Claude/.test(ia.now||'')) ia.now='Pausada. 1 curso do Claude, só se sobrar tempo depois da IBM';
   if(!S.tracks.some(t=>/^Concurso/.test(t.name))) S.tracks.unshift({id:uid(),group:'Formação principal',name:'Concurso público (Plano A)',link:'https://app.notion.com/p/3f634785429b81a09a1ff1585e2ff8c8',now:'COREN-SP: prova em 07/03/2027'});
 }
-function guard27Init(){g27State();g27Routine();g27Rotina0812();g27Concurso1512();}
+
+/* v99 · Rotina COREN, 04/01-07/03/2027. Sem apagar dados e blocos pessoais. */
+const COREN_INICIO='2027-01-04', COREN_PROVA='2027-03-07';
+const COREN_MATERIAS={
+  1:['Português geral','Matemática · apostila original e suplemento'],
+  2:['Inglês com Cláudio','Administração pública e ética'],
+  3:['Legislação Cofen/Coren','Atendimento, LAI, LGPD e arquivo'],
+  4:['Licitações, contratos e materiais','Matemática (30 min) + Português e erros (30 min)'],
+  5:['Inglês com Cláudio','Office/IA (30 min) + Informática (30 min)']
+};
+function operacaoCoren2027(){
+  const f=S.flags||(S.flags={});
+  if(f.operacaoCoren2027 || dkey()>COREN_PROVA)return;
+  f.operacaoCoren2027=1;
+  const sc=S.schedule||{},study=S.study||{};
+  const overlap=(x,s,e)=>x&&tm(x.s)<tm(e)&&tm(s)<tm(x.e);
+  const known=x=>/^(Oração e agradecimento|Arrumar a cama|Estudo \(1h\)|Leitura e café da manhã|Tempo flexível|Higiene, me arrumar|Inglês 2 \+|Banho e café|Me arrumar e preparar|Treino \(sexta de manhã\))/.test(x.t||'');
+  for(const day of [1,2,3,4,5]){
+    const a=sc[day];if(!Array.isArray(a))continue;
+    const old=a.filter(x=>overlap(x,'05:30','09:00'));
+    if(old.length&&old.every(known)){
+      old.forEach(x=>a.splice(a.indexOf(x),1));
+      const names=COREN_MATERIAS[day];
+      a.push(b('05:30','06:00','Acordar e preparar o dia','flex',{coren27:1}),
+        b('06:00','07:00',names[0],'flex',{study:1,corenSlot:1,coren27:1}),
+        b('07:00','07:15','Pausa','livre',{coren27:1}),
+        b('07:15','08:15',names[1],'flex',{corenSlot:1,coren27:1}),
+        b('08:15','09:00','Café e preparação para o trabalho','flex',{coren27:1}));
+    }
+    for(const x of a){
+      if(x.study===2&&/^(Estudo da noite|ENEM: rodízio)/.test(x.t||'')){
+        delete x.study;x.t='Noite livre · descanso';x.type='livre';x.coren27=1;
+      }
+      if(day===5&&x.s==='17:00'&&x.e==='17:30'&&x.t==='Disconnect / encerramento Disco'){
+        x.t='Treino';x.e='18:30';x.type='flex';x.coren27=1;
+      }
+      if(day===5&&x.s==='17:30'&&x.e==='19:10'&&x.t==='Fim do expediente: livre'){
+        x.s='18:30';x.t='Tempo livre';x.coren27=1;
+      }
+      if([1,3,5].includes(day)&&x.s==='17:00'&&x.e==='18:40'&&/^Treino/.test(x.t||''))x.e='18:30';
+      if([1,3,5].includes(day)&&x.s==='18:40'&&x.e==='19:15'&&x.type==='livre')x.s='18:30';
+      if(x.s==='22:00'&&/^Dormir/.test(x.t||'')){
+        const free=a.find(y=>y.e==='22:00'&&y.type==='livre');
+        if(free&&free.s<='21:30'){free.e='21:30';x.s='21:30';}
+      }
+    }
+    if(study[day]&&/^(UI Boost|Carreira:|Produto|Inglês|Front-end|IBM|IA e Agentes|Revisão)/i.test(study[day].theme||'')){
+      study[day].theme=COREN_MATERIAS[day][0];
+      study[day].track=[2,5].includes(day)?'Inglês':'Concurso público (Plano A)';
+    }
+    if(study[day]&&/^(Matemática|Português|Natureza|ENEM)/i.test(study[day].night||''))study[day].night='';
+    a.sort((x,y)=>tm(x.s)-tm(y.s));
+  }
+  const sat=sc[6];
+  if(Array.isArray(sat)){
+    const old=sat.filter(x=>overlap(x,'08:00','12:00'));
+    if(old.length&&old.every(x=>/^(Acordar, oração e café|Python|Pausa|Portfólio|Oficina|Revisão dos erros do ENEM)/.test(x.t||''))){
+      old.forEach(x=>sat.splice(sat.indexOf(x),1));
+      for(const [s,e,t] of [['08:00','08:30','Acordar e tomar café'],['08:30','09:30','COREN: conhecimentos específicos'],['09:30','10:30','COREN: questões e simulado'],['10:30','11:30','COREN: discursiva (estudo de caso)'],['11:30','12:00','Corrigir erros e registrar evolução']]){
+        sat.push(b(s,e,t,s==='08:00'?'livre':'flex',{corenSlot:s!=='08:00'?1:0,coren27:1}));
+      }
+    }
+    const afternoon=sat.find(x=>x.s==='13:30'&&/^Tarde livre/.test(x.t||''));
+    if(afternoon)afternoon.t='Tarde e noite livres';
+    sat.sort((x,y)=>tm(x.s)-tm(y.s));
+  }
+  for(const h of S.habits||[]){
+    if(h.title==='Python: aula + desafio (sábado)'&&Array.isArray(h.days)&&h.days.join()==='6')h.days=[];
+    if(h.title==='Treino (o treino guiado dá moedas)'&&Array.isArray(h.days)&&h.days.join()==='1,3,5')h.at='17:00';
+    if(h.title==='Atualizar status no Notion'&&Array.isArray(h.days)&&h.at==='06:50')h.at='08:15';
+  }
+  const track=(S.tracks||[]).find(t=>t.name==='Concurso público (Plano A)');
+  if(track)track.now='COREN · 04/01 a 07/03 · apostilas, simulados e discursiva no Notion';
+}
+function posProvaCoren2027(){
+  if(dkey()<=COREN_PROVA||!S.flags||!S.flags.operacaoCoren2027||S.flags.posCoren2027)return;
+  S.flags.posCoren2027=1;
+  const next={1:['Matemática e lógica · base geral','Front-end · HTML, CSS e JS'],
+    2:['Inglês com Cláudio','Português e redação · base geral'],
+    3:['Python e lógica','Projeto prático / PIM'],
+    4:['Específicos do próximo edital','Informática, direito e questões'],
+    5:['Inglês com Cláudio','Revisão de erros · Natureza/Humanas opcional']};
+  for(const day of [1,2,3,4,5]){
+    const slots=((S.schedule||{})[day]||[]).filter(x=>x.corenSlot&&x.coren27);
+    if(slots.length===2){
+      slots.sort((a,b)=>tm(a.s)-tm(b.s));
+      slots[0].t=next[day][0];slots[1].t=next[day][1];
+      if(S.study&&S.study[day]&&S.study[day].theme===COREN_MATERIAS[day][0])S.study[day].theme=next[day][0];
+    }
+  }
+  const sat=((S.schedule||{})[6]||[]).filter(x=>x.corenSlot&&x.coren27);
+  ['PIM · projeto prático','Python e programação','Questões do próximo edital','Revisão e planejamento da semana'].forEach((t,i)=>{if(sat[i])sat[i].t=t;});
+  const track=(S.tracks||[]).find(t=>t.name==='Concurso público (Plano A)');
+  if(track)track.now='Próximo edital da escadinha: revisão de Português, Matemática e Informática';
+}
+
+function guard27Init(){g27State();g27Routine();g27Rotina0812();g27Concurso1512();operacaoCoren2027();posProvaCoren2027();if(typeof planoAjusteV6==='function')planoAjusteV6();}
 function guard27Card(){
   const k=dkey(), c=g27State(), p=c.projects.find(x=>x.id===c.activeId);
-  if(g27Vacation(k)||new Date().getDay()===0||S.hardDay[k]) return '';
+  if(g27Vacation(k)||(k>=COREN_INICIO&&k<=COREN_PROVA)||new Date().getDay()===0||S.hardDay[k]) return '';
   const catalog=c.projects.map(x=>{
     const status=x.done.length===G27_STEPS[x.platform].length?'Publicado (registrado)':x.id===c.activeId?'Em produção':x.done.length?'Pausado':'Backlog';
     return '<div class="item"><div class="t"><b>'+esc(x.name)+'</b><div class="mut">'+esc(x.platform)+' · '+esc(status)+' · '+g27Progress(x)+'%</div></div>'+(!c.activeId&&status!=='Publicado (registrado)'?'<button class="btn sm ghost" data-a="g27start" data-v="'+esc(x.id)+'">Iniciar</button>':'')+'</div>';
