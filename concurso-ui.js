@@ -146,7 +146,7 @@ function conAfter(){
   ['22/03–28/03','Retomar Python e Front-end com prática pequena, sem sobrecarga.'],
   ['29/03–04/04','Planejar Study Guild / PIM e próximos concursos com base nos editais.']
  ];
- return '<div class="con-shell"><section class="con-hero"><span class="con-eyebrow">Meu Dia · Plano de evolução</span><h2>Escadinha de concursos</h2><p>Depois do COREN: a base geral continua. Escolha o próximo concurso antes de adicionar matérias específicas.</p></section><section class="con-panel"><h2>'+(dkey()>'2027-04-04'?'Transição inicial · histórico':'Primeiras quatro semanas')+'</h2><div class="con-list">'+step.map(x=>'<div class="con-step"><b>'+x[0]+'</b><p>'+x[1]+'</p></div>').join('')+'</div><div class="con-message"><b>Prioridade de longo prazo</b><span>Nível médio / bancos e conselhos → técnico ou analista de TI, conforme diploma → controle, auditoria ou perícia com os requisitos do edital.</span></div>'+conLink(CON_LINK_BIB,'Base geral, apostilas e competências')+'</section><section class="con-panel"><h2>Minhas tarefas reais</h2>'+roadCard()+'</section></div>';
+ return '<div class="con-shell"><section class="con-hero"><span class="con-eyebrow">Meu Dia · Plano de evolução</span><h2>Escadinha de concursos</h2><p>Depois do COREN: a base geral continua. Escolha o próximo concurso antes de adicionar matérias específicas.</p></section><section class="con-panel"><h2>'+(dkey()>'2027-04-04'?'Transição inicial · histórico':'Primeiras quatro semanas')+'</h2><div class="con-list">'+step.map(x=>'<div class="con-step"><b>'+x[0]+'</b><p>'+x[1]+'</p></div>').join('')+'</div><div class="con-message"><b>Prioridade de longo prazo</b><span>Nível médio / bancos e conselhos → técnico ou analista de TI, conforme diploma → controle, auditoria ou perícia com os requisitos do edital.</span></div>'+conLink(CON_LINK_BIB,'Base geral, apostilas e competências')+'</section><section class="con-panel"><h2>Histórico preservado do COREN</h2><p class="con-hint">Dias de estudo completos: '+conStats().finished+'/54. Resultados registrados podem ser consultados e corrigidos abaixo.</p></section>'+conGrades()+'<section class="con-panel"><h2>Minhas tarefas reais</h2>'+roadCard()+'</section></div>';
 }
 function vConcurso(){
   const phase=conPhase();
@@ -201,7 +201,7 @@ function concursoInit(){
         const total=Number(v.total),correct=Number(v.correct),wrong=Number(v.wrong),blank=Number(v.blank);
         if(!v.correct.trim()||!v.wrong.trim()||!v.blank.trim()||!Number.isInteger(total)||total<1||total>120||
           ![correct,wrong,blank].every(n=>Number.isInteger(n)&&n>=0)||correct+wrong+blank!==total||
-          v.date<CON_INICIO||v.date>dkey()){
+          v.date<CON_INICIO||v.date>CON_PROVA||v.date>dkey()){
           alert('Confira a data e as quantidades: acertos + erros + brancos devem somar o total de itens.');return;
         }
         r.push({id:uid(),date:v.date,area:v.area,total,correct,wrong,blank,note:String(v.note||'').slice(0,500)});
