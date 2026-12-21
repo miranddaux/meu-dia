@@ -86,8 +86,8 @@ function conStats(){
   for(let w=0;w<9;w++)for(let d=0;d<6;d++)dates.push(conPlus(CON_INICIO,w*7+d));
   const finished=dates.filter(k=>conDayDone(k)).length;
   const r=st.results,ac=r.reduce((n,x)=>n+x.correct,0),er=r.reduce((n,x)=>n+x.wrong,0),bl=r.reduce((n,x)=>n+x.blank,0);
-  const bases=r.filter(x=>x.area==='Matemática'&&x.total===20&&x.correct>=14);
-  const advanced=r.filter(x=>x.area==='Matemática'&&x.total===20&&x.correct>=16);
+  const bases=[...new Set(r.filter(x=>x.area==='Matemática'&&x.total===20&&x.correct>=14).map(x=>x.date))];
+  const advanced=[...new Set(r.filter(x=>x.area==='Matemática'&&x.total===20&&x.correct>=16).map(x=>x.date))];
   return {finished,total:54,results:r.length,correct:ac,wrong:er,blank:bl,net:ac-er,bases:bases.length,advanced:advanced.length};
 }
 function conLink(url,title){return '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(title)+'</a>';}
@@ -132,12 +132,12 @@ function conWeekContent(w){
 }
 function conGrades(){
   const st=conStats(),r=conStore().results.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
-  const perf=st.results?('<b>'+st.correct+'</b><span>acertos</span><b>'+st.net+'</b><span>pontos líquidos</span>'):'<b>—</b><span>acertos</span><b>—</b><span>pontos líquidos</span>';
+  const perf=st.results?('<div class="con-stat"><b>'+st.correct+'</b><span>acertos</span></div><div class="con-stat"><b>'+st.net+'</b><span>pontos líquidos</span></div>'):'<div class="con-stat"><b>—</b><span>acertos</span></div><div class="con-stat"><b>—</b><span>pontos líquidos</span></div>';
   const gate=st.bases>=2?'Base de Matemática: meta 14/20 atingida em duas listas.':'Matemática: meta inicial de 14/20 em duas listas diferentes.';
   const goal=st.advanced>=2?'Meta seguinte de 16/20 atingida em duas listas.':'Depois da base: buscar 16/20 em duas listas diferentes.';
   const rows=r.map(x=>'<div class="con-result"><div><b>'+esc(x.area)+'</b><span>'+conFmt(x.date)+' · '+x.correct+'/'+x.total+' acertos · '+(x.correct-x.wrong)+' líquidos</span></div><button class="btn ghost sm" data-a="conDelete" data-v="'+esc(x.id)+'" aria-label="Excluir resultado de '+esc(x.area)+'">Remover</button></div>').join('');
   return '<section class="con-panel"><div class="con-section-title"><div><span class="con-eyebrow">Evolução real</span><h2>Questões e simulados</h2></div></div><div class="con-metrics">'+perf+'</div><p class="con-hint">'+esc(gate)+' '+esc(goal)+'</p>'+ (r.length?rows:'<p class="con-empty">Nenhum resultado lançado. As notas começam em branco, sem valores estimados.</p>')+
-    '<button class="btn full" data-a="conScore">Registrar resultado</button><div class="con-info">Os registros ficam neste aparelho e no backup do Meu Dia; a base do Notion precisa ser preenchida separadamente. '+conLink(CON_LINK_NOTAS,'Abrir controle de desempenho')+'</div></section>';
+    '<button class="btn full" data-a="conScore" '+(dkey()<CON_INICIO?'disabled title="Disponível a partir de 04/01"':'')+'>Registrar resultado</button><div class="con-info">Os registros ficam neste aparelho e no backup do Meu Dia; a base do Notion precisa ser preenchida separadamente. '+conLink(CON_LINK_NOTAS,'Abrir controle de desempenho')+'</div></section>';
 }
 function conAfter(){
  const step=[
@@ -146,7 +146,7 @@ function conAfter(){
   ['22/03–28/03','Retomar Python e Front-end com prática pequena, sem sobrecarga.'],
   ['29/03–04/04','Planejar Study Guild / PIM e próximos concursos com base nos editais.']
  ];
- return '<div class="con-shell"><section class="con-hero"><span class="con-eyebrow">Meu Dia · Plano de evolução</span><h2>Escadinha de concursos</h2><p>Depois do COREN: a base geral continua. Escolha o próximo concurso antes de adicionar matérias específicas.</p></section><section class="con-panel"><h2>Primeiras quatro semanas</h2><div class="con-list">'+step.map(x=>'<div class="con-step"><b>'+x[0]+'</b><p>'+x[1]+'</p></div>').join('')+'</div><div class="con-message"><b>Prioridade de longo prazo</b><span>Nível médio / bancos e conselhos → técnico ou analista de TI, conforme diploma → controle, auditoria ou perícia com os requisitos do edital.</span></div>'+conLink(CON_LINK_BIB,'Base geral, apostilas e competências')+'</section><section class="con-panel"><h2>Minhas tarefas reais</h2>'+roadCard()+'</section></div>';
+ return '<div class="con-shell"><section class="con-hero"><span class="con-eyebrow">Meu Dia · Plano de evolução</span><h2>Escadinha de concursos</h2><p>Depois do COREN: a base geral continua. Escolha o próximo concurso antes de adicionar matérias específicas.</p></section><section class="con-panel"><h2>'+(dkey()>'2027-04-04'?'Transição inicial · histórico':'Primeiras quatro semanas')+'</h2><div class="con-list">'+step.map(x=>'<div class="con-step"><b>'+x[0]+'</b><p>'+x[1]+'</p></div>').join('')+'</div><div class="con-message"><b>Prioridade de longo prazo</b><span>Nível médio / bancos e conselhos → técnico ou analista de TI, conforme diploma → controle, auditoria ou perícia com os requisitos do edital.</span></div>'+conLink(CON_LINK_BIB,'Base geral, apostilas e competências')+'</section><section class="con-panel"><h2>Minhas tarefas reais</h2>'+roadCard()+'</section></div>';
 }
 function vConcurso(){
   const phase=conPhase();
@@ -187,10 +187,11 @@ function concursoInit(){
       save();
     },
     conScore:()=>{
+      if(dkey()<CON_INICIO)return false;
       const k=conSelectedDay(conSelectedWeek()),r=conStore().results;
       form('Registrar resultado real',[
         {k:'date',label:'Dia do estudo',type:'date',value:k>dkey()?dkey():k},
-        {k:'area',label:'Matéria',type:'select',value:'Matemática',options:['Matemática','Português','Específicos','Office/IA','Informática','Discursiva','Outro']},
+        {k:'area',label:'Matéria',type:'select',value:'Matemática',options:['Matemática','Português','Específicos','Office/IA','Informática','Simulado COREN','Outro']},
         {k:'total',label:'Total de itens (20 ou 40, por exemplo)',type:'number',value:20},
         {k:'correct',label:'Acertos',type:'number',value:''},
         {k:'wrong',label:'Erros',type:'number',value:''},
