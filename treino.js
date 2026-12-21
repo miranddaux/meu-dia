@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   Treino de musculação + cardio progressivo (segunda a sexta)
+   Treino de musculação + cardio progressivo (segunda, quarta e sexta)
    Separado em: DADOS (programa e semanas) · REGRAS (semana, séries, progressão)
    · ESTADO (S.tr, salvo no localStorage junto com o resto do app) · TELAS · AÇÕES.
    Para mudar exercícios: edite TR_DAYS abaixo. Para mudar o cardio: TR_WEEKS
@@ -16,56 +16,37 @@
 // atalho: ex(id, nome, grupo, repMin, repMax, [séries mín, máx], descanso s, categoria, salto de carga kg)
 const ex = (id, name, muscleGroup, repMin, repMax, defaultSets, restSeconds, category, inc) => ({ id, name, muscleGroup, repMin, repMax, defaultSets, restSeconds, category, inc });
 const TR_DAYS = [
-  { day: 1, key: 'upper', name: 'Upper', sub: 'Parte de cima', exercises: [
-    ex('supino-reto', 'Supino reto (máquina ou barra)', 'Peitoral', 6, 10, [2, 3], 150, 'composto', 2.5),
-    ex('remada-apoiada', 'Remada apoiada', 'Costas', 6, 10, [2, 3], 150, 'composto', 2.5),
-    ex('supino-incl-halter', 'Supino inclinado com halteres', 'Peitoral', 8, 12, [2, 2], 120, 'composto', 2),
-    ex('puxada-alta', 'Puxada alta', 'Costas', 8, 12, [2, 2], 120, 'composto', 2.5),
-    ex('elev-lateral', 'Elevação lateral', 'Ombros', 12, 20, [2, 3], 75, 'isolador', 1),
-    ex('triceps-corda', 'Tríceps corda', 'Tríceps', 10, 15, [2, 2], 75, 'isolador', 2.5),
-    ex('rosca-direta', 'Rosca direta', 'Bíceps', 10, 15, [2, 2], 75, 'isolador', 1)] },
-  { day: 2, key: 'lower', name: 'Lower', sub: 'Pernas e abdômen', exercises: [
-    ex('leg-press', 'Leg press', 'Quadríceps', 8, 12, [2, 3], 150, 'composto', 5),
-    ex('stiff', 'Stiff / levantamento romeno', 'Posterior de coxa', 6, 10, [2, 3], 150, 'composto', 2.5),
-    ex('mesa-flexora', 'Mesa flexora', 'Posterior de coxa', 10, 15, [2, 2], 90, 'isolador', 2.5),
-    ex('extensora', 'Cadeira extensora', 'Quadríceps', 10, 15, [2, 2], 90, 'isolador', 2.5),
-    ex('panturrilha', 'Panturrilha', 'Panturrilha', 10, 15, [2, 3], 75, 'isolador', 5),
-    ex('abdomen', 'Abdômen', 'Abdômen', 10, 20, [2, 2], 60, 'isolador', 0)] },
-  { day: 3, key: 'push', name: 'Push', sub: 'Peito, ombro e tríceps', exercises: [
-    ex('supino-incl', 'Supino inclinado', 'Peitoral', 6, 10, [2, 3], 150, 'composto', 2.5),
-    ex('chest-press', 'Chest press', 'Peitoral', 8, 12, [2, 2], 120, 'composto', 2.5),
-    ex('desenvolvimento', 'Desenvolvimento de ombros', 'Ombros', 8, 12, [2, 2], 120, 'composto', 2),
-    ex('elev-lateral', 'Elevação lateral', 'Ombros', 12, 20, [2, 3], 75, 'isolador', 1),
-    ex('triceps-frances', 'Tríceps francês ou no cabo', 'Tríceps', 10, 15, [2, 2], 75, 'isolador', 2.5),
-    ex('triceps-corda', 'Tríceps corda', 'Tríceps', 10, 15, [2, 2], 75, 'isolador', 2.5)] },
-  { day: 4, key: 'pull', name: 'Pull', sub: 'Costas e bíceps', exercises: [
-    ex('puxada-alta', 'Puxada alta', 'Costas', 8, 12, [2, 3], 120, 'composto', 2.5),
-    ex('remada-apoiada', 'Remada apoiada', 'Costas', 8, 12, [2, 3], 120, 'composto', 2.5),
-    ex('pullover', 'Pullover / pulldown no cabo', 'Costas', 10, 15, [2, 2], 75, 'isolador', 2.5),
-    ex('crucifixo-inverso', 'Crucifixo inverso', 'Ombro posterior', 12, 20, [2, 3], 75, 'isolador', 1),
-    ex('rosca-direta', 'Rosca direta', 'Bíceps', 8, 12, [2, 2], 75, 'isolador', 1),
-    ex('rosca-martelo', 'Rosca martelo', 'Bíceps', 10, 15, [2, 2], 75, 'isolador', 1)] },
-  { day: 5, key: 'legs', name: 'Legs', sub: 'Pernas e abdômen', exercises: [
-    ex('leg-press', 'Leg press ou hack squat', 'Quadríceps', 8, 12, [2, 3], 150, 'composto', 5),
-    ex('stiff', 'Stiff / levantamento romeno', 'Posterior de coxa', 8, 10, [2, 2], 150, 'composto', 2.5),
-    ex('mesa-flexora', 'Mesa flexora', 'Posterior de coxa', 10, 15, [2, 3], 90, 'isolador', 2.5),
-    ex('extensora', 'Cadeira extensora', 'Quadríceps', 10, 15, [2, 2], 90, 'isolador', 2.5),
-    ex('panturrilha', 'Panturrilha', 'Panturrilha', 10, 15, [2, 3], 75, 'isolador', 5),
-    ex('abdomen', 'Abdômen', 'Abdômen', 10, 20, [2, 2], 60, 'isolador', 0)] }
+ {day:1,key:'full-a',name:'Full Body A',sub:'Corpo inteiro',exercises:[
+ ex('leg-press','Leg press','Quadríceps',10,12,[2,2],90,'composto',5),
+ ex('supino-reto','Supino máquina','Peitoral',8,12,[2,3],90,'composto',2.5),
+ ex('puxada-alta','Puxada frontal','Costas',8,12,[2,3],90,'composto',2.5),
+ ex('mesa-flexora','Mesa flexora','Posterior de coxa',10,12,[2,2],75,'isolador',2.5),
+ ex('elev-lateral','Elevação lateral','Ombros',10,15,[2,2],60,'isolador',1)]},
+ {day:3,key:'full-b',name:'Full Body B',sub:'Corpo inteiro',exercises:[
+ ex('extensora','Cadeira extensora','Quadríceps',10,12,[2,2],75,'isolador',2.5),
+ ex('supino-incl','Supino inclinado','Peitoral',8,12,[2,3],90,'composto',2.5),
+ ex('remada-baixa','Remada baixa','Costas',8,12,[2,3],90,'composto',2.5),
+ ex('mesa-flexora','Cadeira ou mesa flexora','Posterior de coxa',10,12,[2,2],75,'isolador',2.5),
+ ex('desenvolvimento','Desenvolvimento máquina','Ombros',10,12,[2,2],75,'composto',2)]}
 ];
+function trScheduled(d, k=dkey()) {
+ if (![1,3,5].includes(d)) return 0;
+ const week=Math.floor((Date.parse(k+'T12:00:00Z')-Date.parse('2026-11-30T12:00:00Z'))/604800000);
+ return ((week+[1,3,5].indexOf(d))%2+2)%2===0?1:3;
+}
 TR_DAYS.forEach(d => d.exercises.forEach((e, i) => { e.order = i + 1; }));
 
 /** Semanas de adaptação. sets: 'min' = menor número de séries; 'main' = os 2 primeiros compostos no máximo; 'max' = programa padrão.
  *  cardio: [mínimo, até] em minutos. rirN: valor que já vem marcado no campo RIR. */
 const TR_WEEKS = [
-  { n: 1, sets: 'min', rir: '3–4', rirN: 3, cardio: [10, 10], foco: 'Readaptação. Cargas leves e técnica perfeita. Não chegue à falha.' },
-  { n: 2, sets: 'min', rir: '3', rirN: 3, cardio: [10, 12], foco: 'Cargas ainda conservadoras. Melhore a execução.' },
-  { n: 3, sets: 'main', rir: '2–3', rirN: 2, cardio: [12, 15], foco: 'Começa a progressão. Os exercícios principais ganham a 3ª série.' },
-  { n: 4, sets: 'max', rir: '2', rirN: 2, cardio: [15, 15], foco: 'Volume perto do programa padrão.' },
-  { n: 5, sets: 'max', rir: '2', rirN: 2, cardio: [15, 18], foco: 'Progressão normal de carga e repetições.' },
-  { n: 6, sets: 'max', rir: '1–2', rirN: 2, cardio: [20, 20], foco: 'Programa padrão estabelecido.' }
+  { n: 1, sets: 'min', rir: '3–4', rirN: 3, cardio: [15, 20], foco: 'Readaptação. Cargas leves e técnica perfeita. Não chegue à falha.' },
+  { n: 2, sets: 'min', rir: '3', rirN: 3, cardio: [15, 20], foco: 'Cargas ainda conservadoras. Melhore a execução.' },
+  { n: 3, sets: 'main', rir: '2–3', rirN: 2, cardio: [15, 20], foco: 'Começa a progressão. Os exercícios principais ganham a 3ª série.' },
+  { n: 4, sets: 'max', rir: '2', rirN: 2, cardio: [15, 20], foco: 'Volume perto do programa padrão.' },
+  { n: 5, sets: 'max', rir: '2', rirN: 2, cardio: [15, 20], foco: 'Progressão normal de carga e repetições.' },
+  { n: 6, sets: 'max', rir: '2–3', rirN: 2, cardio: [15, 20], foco: 'Programa padrão estabelecido.' }
 ];
-const TR_STD = { n: 7, sets: 'max', rir: '1–2', rirN: 2, cardio: [20, 20], foco: 'Programa padrão. Se estiver bem, o cardio pode subir aos poucos até 30 min (em Ajustes do treino).' };
+const TR_STD = { n: 7, sets: 'max', rir: '2–3', rirN: 2, cardio: [15, 20], foco: 'Programa padrão. Se estiver bem, o cardio pode subir aos poucos até 30 min (em Ajustes do treino).' };
 const TR_CARDIO = ['Caminhada na esteira', 'Bicicleta', 'Elíptico', 'Caminhada na rua'];
 const TR_FEEL = ['Muito leve', 'Leve', 'Bom', 'Pesado', 'Muito pesado'];
 const TR_CK = [['e', 'Energia'], ['s', 'Sono'], ['d', 'Dor muscular'], ['m', 'Motivação']];
@@ -74,11 +55,7 @@ const TR_CK = [['e', 'Energia'], ['s', 'Sono'], ['d', 'Dor muscular'], ['m', 'Mo
 function TR() {
   if (!S.tr) S.tr = { start: '', hist: [], cardio: [], measures: [], cur: null, pre: null, cfg: { autoRest: true, cardioType: TR_CARDIO[0], cardioMin: '' } };
   const t = S.tr; t.hist = t.hist || []; t.cardio = t.cardio || []; t.measures = t.measures || []; t.cfg = Object.assign({ autoRest: true, cardioType: TR_CARDIO[0], cardioMin: '' }, t.cfg || {});
-  if (!S.flags.treino5) { /* treino passa a ser de segunda a sexta (nada é apagado) */
-    S.flags.treino5 = 1;
-    (S.habits || []).forEach(h => { if (/^Treino/i.test(h.title)) h.days = [1, 2, 3, 4, 5]; });
-    [4, 5].forEach(d => (S.schedule[d] || []).forEach(b => { if (b.s === '17:00' && /^Fim do expediente/i.test(b.t)) { b.t = S.settings.college ? 'Treino curto (parar o trabalho, me arrumar e treinar)' : 'Treino (parar o trabalho, me arrumar e treinar)'; b.type = 'flex'; } }));
-  }
+  if (!S.flags.treino3) { S.flags.treino5=1; S.flags.treino3=1; t.start=dkey(wkStart()); t.cfg.cardioMin=''; (S.habits||[]).forEach(h=>{if(/^Treino/i.test(h.title))h.days=[1,3,5];}); } 
   return t;
 }
 
@@ -132,7 +109,7 @@ function trStats() {
   const vol = h => h.ex.reduce((a, e) => a + e.sets.filter(s => s.completed).reduce((b, s) => b + num(s.weight) * num(s.reps), 0), 0);
   const cmin = a => H.filter(h => inW(h, a) && h.cardio && h.cardio.done).reduce((x, h) => x + num(h.cardio.min), 0) + t.cardio.filter(c => inW(c, a)).reduce((x, c) => x + num(c.min), 0);
   const days = a => new Set(H.filter(h => inW(h, a)).map(h => h.date)).size;
-  let streak = 0, full = 0; for (let i = 0; i < 104; i++) { const a = dkey(addD(wkStart(), -7 * i)), n = days(a); if (n >= 5) full++; if (i === 0 && n < 3) continue; if (n >= 3) streak++; else if (i > 0) break; }
+  let streak = 0, full = 0; for (let i = 0; i < 104; i++) { const a = dkey(addD(wkStart(), -7 * i)), n = days(a); if (n >= 3) full++; if (i === 0 && n < 3) continue; if (n >= 3) streak++; else if (i > 0) break; }
   const wv = H.filter(h => inW(h, ws)).reduce((a, h) => a + vol(h), 0), pv = H.filter(h => inW(h, pws)).reduce((a, h) => a + vol(h), 0);
   return { week: days(ws), total: new Set(H.map(h => h.date)).size, streak, full, wv, pv, cw: cmin(ws), vol };
 }
@@ -152,15 +129,15 @@ function trMain() {
   if (cur) return trSession(cur);
   const frase = 'Não preciso me destruir hoje. Preciso conseguir voltar amanhã.';
   let out = typeof visaoStrip === 'function' && vsItens('corpo').length ? visaoStrip('corpo', frase) : `<div class="banner">${ic('heart')}<span><b>${frase}</b></span></div>` + (typeof visaoStrip === 'function' ? visaoStrip('corpo') : '');
-  const pick = ui.trDay || (dow >= 1 && dow <= 5 ? dow : 0), done = trDone(k);
+  const pick = ui.trDay || (trScheduled(dow, k)), done = trDone(k);
   if (done.length && !ui.trDay) {
     const h = done[done.length - 1];
     out += `<div class="card"><div class="row sp"><h3 class="px">${ic('check')}<span>Treino de hoje concluído</span></h3>${trBadge(w)}</div><div class="mut">${esc(DF[dow])} · ${esc(h.name.toUpperCase())} · ${h.duration} min${h.cardio && h.cardio.done ? ' · cardio ' + h.cardio.min + ' min' : ''}</div><div class="mut">Agora é recuperar: comer bem, beber água e dormir.</div></div>`;
   } else if (!pick) {
-    out += `<div class="card"><div class="row sp"><h3 class="px">${ic('bed')}<span>Hoje é descanso</span></h3>${trBadge(w)}</div><div class="mut">Sábado e domingo: descanso, recuperação ou uma caminhada leve, se der vontade.</div><div class="row wrap"><button class="btn sm ghost" data-a="trwalk">${ic('human-run')}Registrar caminhada</button></div><div class="mut">Faltou algum treino na semana? Escolha abaixo.</div>${trDayChips(0)}</div>`;
+    out += `<div class="card"><div class="row sp"><h3 class="px">${ic('bed')}<span>Hoje é descanso</span></h3>${trBadge(w)}</div><div class="mut">Descanso ou caminhada leve de 15–20 min, conforme disposição.</div><div class="row wrap"><button class="btn sm ghost" data-a="trwalk">${ic('human-run')}Registrar caminhada</button></div><div class="mut">Faltou algum treino na semana? Escolha abaixo.</div>${trDayChips(0)}</div>`;
   } else {
     const day = trDay(pick), [a, b] = trEst(day, w), pre = t.pre || {};
-    out += `<div class="card">${trBadge(w)}<div><div class="mut">TREINO DE HOJE · ${esc(DF[pick].toUpperCase())}</div><div class="big">${esc(day.name.toUpperCase())}</div><div class="mut">${esc(day.sub)}</div></div>
+    out += `<div class="card">${trBadge(w)}<div><div class="mut">TREINO DE HOJE · ${esc(DF[dow].toUpperCase())}</div><div class="big">${esc(day.name.toUpperCase())}</div><div class="mut">${esc(day.sub)}</div></div>
 <div class="mut">Duração estimada: ${a}–${b} min · ${day.exercises.length} exercícios · pare com ${w.rir} repetições sobrando</div><div class="mut">${esc(w.foco)}</div>
 ${trDayChips(pick)}
 <details data-w="trlist" ${ui.open.trlist ? 'open' : ''}><summary><span><b>Ver os exercícios</b></span><span class="mut">${ic('chevron-right', 'sm')}</span></summary>${day.exercises.map(e => `<div class="item"><div class="t"><b>${esc(e.name)}</b><div class="mut">${esc(e.muscleGroup)} · ${trSetsFor(e, w)} × ${e.repMin}–${e.repMax} · descanso ${mmss(e.restSeconds)}</div></div></div>`).join('')}<div class="mut">Cardio: ${trCardioTxt(w)}</div></details>
@@ -173,7 +150,7 @@ ${trCaution(pre) ? `<div class="banner warn">${ic('alert')}<span>Hoje pode ser m
   out += trEvolution() + trBody() + trGoals() + trSettings();
   return out;
 }
-function trDayChips(sel) { return `<div class="chips">${TR_DAYS.map(d => `<button class="chip ${sel === d.day ? 'on' : ''}" data-a="trpick" data-v="${d.day}">${DF[d.day].slice(0, 3)} · ${d.name}</button>`).join('')}</div>`; }
+function trDayChips(sel) { return `<div class="chips">${TR_DAYS.map(d => `<button class="chip ${sel === d.day ? 'on' : ''}" data-a="trpick" data-v="${d.day}">${d.name}</button>`).join('')}</div>`; }
 function trCardioTxt(w) { const [a, b] = trCardioMin(w); return `${a === b ? a : a + '–' + b} min de ${esc(TR().cfg.cardioType.toLowerCase())}, leve a moderado`; }
 function trSession(cur) {
   const e = cur.ex[cur.i], nDone = cur.ex.filter(x => x.done).length, w = trWeek(cur.date);
@@ -231,11 +208,11 @@ function trEvolution() {
   H.forEach(h => h.ex.forEach(e => { if (e.sets.some(s => s.completed && num(s.reps) > 0)) (ids[e.id] = ids[e.id] || { name: e.name, l: [] }).l.push({ d: h.date + h.start, s: e.sets.filter(s => s.completed && num(s.reps) > 0).sort((a, b) => e1rm(b) - e1rm(a) || num(b.reps) - num(a.reps))[0] }); }));
   const rowsEx = Object.keys(ids).map(id => { const l = ids[id].l.sort((a, b) => String(a.d).localeCompare(String(b.d))), f = l[0].s, b = trBest(id) || f, up = e1rm(b) > e1rm(f) + 0.01; return `<div class="item"><div class="t"><b>${esc(ids[id].name)}</b><div class="mut">${kgf(f.weight)} kg × ${f.reps} → ${kgf(b.weight)} kg × ${b.reps}${up ? ' ▲' : ''}</div></div>${up ? `<span class="badge">${ic('trophy', 'sm')}recorde</span>` : ''}</div>`; }).join('');
   const dv = st.pv ? Math.round((st.wv - st.pv) / st.pv * 100) : null;
-  const body = `<div class="grid3"><div><b>${st.week}/5</b><small>treinos na semana</small></div><div><b>${st.total}</b><small>treinos feitos</small></div><div><b>${st.streak}</b><small>semanas seguidas (3+)</small></div></div>
-<div class="grid3"><div><b>${Math.round(st.wv).toLocaleString('pt-BR')}</b><small>volume da semana (kg)${dv !== null ? ` · ${dv > 0 ? '+' : ''}${dv}%` : ''}</small></div><div><b>${st.cw} min</b><small>cardio na semana</small></div><div><b>${st.full}</b><small>semanas completas (5/5)</small></div></div>
+  const body = `<div class="grid3"><div><b>${st.week}/3</b><small>treinos na semana</small></div><div><b>${st.total}</b><small>treinos feitos</small></div><div><b>${st.streak}</b><small>semanas seguidas (3+)</small></div></div>
+<div class="grid3"><div><b>${Math.round(st.wv).toLocaleString('pt-BR')}</b><small>volume da semana (kg)${dv !== null ? ` · ${dv > 0 ? '+' : ''}${dv}%` : ''}</small></div><div><b>${st.cw} min</b><small>cardio na semana</small></div><div><b>${st.full}</b><small>semanas completas (3/3)</small></div></div>
 <div class="mut">Evolução não é só o peso na balança. Subir de 20 kg × 8 para 30 kg × 10 também é evolução.</div>
 ${rowsEx || '<div class="mut">Termine o primeiro treino para ver a evolução de cada exercício.</div>'}`;
-  return acc('trevo', `${ic('trending-up')}<span>Evolução do treino</span>`, `${st.week}/5 na semana`, body, true);
+  return acc('trevo', `${ic('trending-up')}<span>Evolução do treino</span>`, `${st.week}/3 na semana`, body, true);
 }
 function trBody() {
   const a = trWeightAvg(), t = TR(), M = [...t.measures].sort((x, y) => x.date.localeCompare(y.date)), f = M[0], l = M[M.length - 1];
@@ -265,8 +242,8 @@ function trSettings() {
   return acc('trcfg', `${ic('sliders')}<span>Ajustes do treino</span>`, '', body, false);
 }
 function trTodayCard() { /* card pequeno na aba Hoje */
-  const dow = new Date().getDay(); if (dow < 1 || dow > 5) return '';
-  const t = TR(), w = trWeek(), d = trDay(dow), ok = trDone(dkey()).length;
+  const dow = new Date().getDay(); if (!trScheduled(dow)) return '';
+  const t = TR(), w = trWeek(), d = trDay(trScheduled(dow)), ok = trDone(dkey()).length;
   return `<div class="card slim"><div class="row sp"><div class="grow"><div class="mut">Treino de hoje · ${w.n <= 6 ? 'adaptação ' + w.n + '/6' : 'programa padrão'}</div><b>${ok ? 'Concluído ✓' : t.cur ? 'Em andamento · ' + esc(t.cur.name.toUpperCase()) : esc(d.name.toUpperCase()) + ' · ' + esc(d.sub)}</b></div><button class="btn sm ${ok ? 'ghost' : 'pri'}" data-a="trgocorpo">${ic(ok ? 'chart-bar' : 'play')}${ok ? 'Ver' : t.cur ? 'Voltar' : 'Abrir'}</button></div></div>`;
 }
 

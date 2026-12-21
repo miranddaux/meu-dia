@@ -18,7 +18,7 @@ const RPG_AREAS = [
 /* tabela de níveis da Ficha do Personagem (Notion): [XP mínimo, classe] */
 const RPG_LV = [[0,'Aprendiz'],[350,'Aprendiz'],[800,'Aprendiz'],[1300,'Júnior'],[1800,'Júnior'],[2400,'Júnior'],[3000,'Pleno'],[5000,'Pleno'],[7000,'Pleno'],[9500,'Pleno'],[11500,'Pleno'],[13000,'Sênior'],[15000,'Sênior'],[16900,'Product Engineer'],[18000,'Internacional']];
 /* fases da vida (classes) e quando cada uma deve chegar, como está no Notion */
-const RPG_FASES = [['Aprendiz','Lv 1–3','começo'],['Júnior','Lv 4–6','superado'],['Pleno','Lv 7–11','agora · vaga pleno dez/26–jan/27'],['Sênior','Lv 12–13','previsão dez/2029 · uns 3 anos depois da vaga pleno'],['Product Engineer','Lv 14','previsão dez/2030 · 1 ano depois do sênior'],['Internacional','Lv 15','2031–2032 · depois do Product Engineer']];
+const RPG_FASES = [['Aprendiz','Lv 1–3','começo'],['Júnior','Lv 4–6','superado'],['Pleno','Lv 7–11','agora · concurso e portfólio'],['Sênior','Lv 12–13','mais XP de estudo e prática'],['Product Engineer','Lv 14','previsão dez/2030 · 1 ano depois do sênior'],['Internacional','Lv 15','2031–2032 · depois do Product Engineer']];
 const RPG_RANK = n => n >= 20 ? 'Expert' : n >= 15 ? 'Avançado' : n >= 10 ? 'Sólido' : n >= 5 ? 'Praticante' : 'Iniciante';
 const rpgS = () => (S.rpg = S.rpg || { alloc: {} });
 function rpgLifeXp() {

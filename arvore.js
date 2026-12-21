@@ -82,13 +82,13 @@ function arvoreInit() {
 /* ---------- Árvore da vida (plano de 17/11): um jogo de XP com 6 galhos e a base nas raízes ----------
    Cada galho tem 3 etapas. Status em S.vidaAt[galho] = quantas etapas já foram concluídas. */
 const VIDA = [
-  { id: 'car', nome: 'CARREIRA', cor: '#ffc83d', pos: [70, 22], et: ['Portfólio V1 no ar', 'Vaga melhor (meta mar/2027)', 'Product Engineer'] },
+  { id: 'car', nome: 'CARREIRA', cor: '#ffc83d', pos: [70, 22], et: ['Portfólio V1 no ar', '2º case (Navaja) publicado', 'Design Engineer ou dev'] },
   { id: 'pro', nome: 'PRODUTO/UX', cor: '#7fb89a', pos: [24, 30], et: ['Livros de produto (árvore de livros)', 'Discovery real com usuários', 'Métricas aplicadas num projeto real'] },
-  { id: 'ia', nome: 'IA', cor: '#4cc9ff', pos: [116, 30], et: ['Claude Academy (quintas)', 'Certificação Claude (mar/2027)', 'Projeto de IA no ar (PIM 2027.1)'] },
+  { id: 'con', nome: 'CONCURSO', cor: '#4cc9ff', pos: [116, 30], et: ['Prova do COREN (07/03)', 'Técnico de tribunal', 'Analista ou auditor'] },
   { id: 'cod', nome: 'CÓDIGO', cor: '#b39dff', pos: [70, 56], et: ['HTML/CSS (Udemy) e Python rank D', 'JavaScript e Git (rank B)', 'React (rank A)'] },
   { id: 'ui', nome: 'UI', cor: '#ff8fa3', pos: [22, 66], et: ['UI Boost: certificado', 'Design system em código', 'Craft de referência no portfólio'] },
   { id: 'en', nome: 'INGLÊS', cor: '#ff6b57', pos: [118, 66], et: ['Inglês 2x por semana', 'Entrevista curta (jun/2027)', 'Entrevista completa (dez/2027)'] },
-  { id: 'com', nome: 'COMUNICAÇÃO', cor: '#ffa94d', pos: [26, 98], et: ['Vender a ideia ao Vini (27/11)', 'Negociação de salário simulada (fev/2027)', 'Case com métricas apresentado (jul/2027)'] }
+  { id: 'com', nome: 'COMUNICAÇÃO', cor: '#ffa94d', pos: [26, 98], et: ['Vender a ideia ao Vini', 'Defesa gravada de 1 case (13/02)', 'Case com métricas apresentado (jul/2027)'] }
 ];
 const vidaN = id => Math.min(3, Math.max(0, num((S.vidaAt || {})[id])));
 function vidaSvg() {
@@ -125,16 +125,16 @@ function vidaSvg() {
     });
     tx(cx, cy - 14.5, g.nome, 4.5);
   });
-  return `<svg class="arv-svg" viewBox="0 0 140 146" shape-rendering="crispEdges" role="img" aria-label="Árvore da vida em pixel art: sete galhos (carreira, produto e UX, IA, código, UI, inglês e comunicação) e a base nas raízes">${r}</svg>`;
+  return `<svg class="arv-svg" viewBox="0 0 140 146" shape-rendering="crispEdges" role="img" aria-label="Árvore da vida em pixel art: sete galhos (carreira, produto e UX, concurso, código, UI, inglês e comunicação) e a base nas raízes">${r}</svg>`;
 }
 const VIDA_PROJ = [
-  ['2026-11-20', 'Portfólio V1 no ar'],
-  ['2026-11-27', 'Levar ao Vini o agente de métricas da Disco'],
-  ['2027-02-06', 'PIM 2027.1: escopo do projeto de IA'],
-  ['2027-02-20', 'Negociação de salário simulada'],
-  ['2027-03-25', 'Prova Claude Certified Associate'],
-  ['2027-06-12', 'PIM 2027.1: projeto de IA publicado'],
-  ['2027-12-11', 'PIM 2027.2: versão 2 com métricas']
+  ['2026-12-20', 'Portfólio XP v1 fechado'],
+  ['2027-01-11', 'COREN: último dia de inscrição'],
+  ['2027-01-25', 'Portfólio: 2º case (Navaja)'],
+  ['2027-03-07', 'Prova do COREN'],
+  ['2027-06-12', 'PIM 2027.1: Study Guild'],
+  ['2027-06-30', 'Balanço de junho: faculdade'],
+  ['2027-12-11', 'PIM 2027.2: ARENA']
 ];
 function vidaProj() {
   const t = dkey(), i = VIDA_PROJ.findIndex(p => p[0] >= t);
