@@ -1,7 +1,7 @@
 'use strict';
 /* Meu Dia v3 — app pessoal (PWA). Dados ficam só neste aparelho (localStorage; fotos em IndexedDB). */
 const $ = (s, r = document) => r.querySelector(s);
-const APP_V = 'v99';
+const APP_V = 'v101';
 const WEB_PREVIEW = /github\.io$/.test(location.hostname);
 if (WEB_PREVIEW) { const f0 = window.fetch.bind(window); window.fetch = (u, o) => /\.netlify\/functions|netlify\.app/.test(String(u && u.url || u)) ? Promise.reject(new Error('Na versão web, Notion e planilha ficam desligados.')) : f0(u, o); }
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -672,9 +672,9 @@ function icsSig() { return JSON.stringify([S.habits.filter(h => h.at).map(h => [
 /* Saturday log: Python stays fixed; portfolio/ANIMAE is chosen on the day. */
 function saturdayCard() {
   const k = dkey(), day = new Date().getDay();
-  if (day !== 6) return '';
+  if (day !== 6 || (k >= '2026-12-18' && k <= '2027-03-07')) return '';
   const log = (S.saturdayLog || {})[k] || {}, choice = log.focus || 'portfolio';
-  const opts = [['portfolio','Portfólio'],['animae','ANIMAE']];
+  const opts = [['portfolio','Portfólio'],['pim','Projeto / PIM']];
   const status = (log.pythonDone ? 'Python feito' : 'Python pendente') + ' · ' + (log.focusDone ? 'segundo bloco feito' : 'segundo bloco pendente');
   const history = Object.entries(S.saturdayLog || {}).filter(([date, v]) => date !== k && (v.pythonDone || v.focusDone)).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,4);
   return `<div class="card"><div class="row sp"><h3 class="px">${ic('book-open')}<span>Meu sábado · 09h–12h</span></h3><span class="mut">Sem obrigação de fazer tudo</span></div>
@@ -682,11 +682,11 @@ function saturdayCard() {
 <button class="btn ${log.pythonDone ? '' : 'ghost'} full" data-a="satpython">${ic(log.pythonDone ? 'check' : 'book-open')}${log.pythonDone ? 'Python concluído · desfazer' : 'Marcar Python como feito'}</button>
 <div class="grp">10h15–11h45 · O que você escolheu hoje?</div>
 <div class="chips">${opts.map(([id,label])=>`<button class="chip ${choice===id?'on':''}" data-a="satfocus" data-v="${id}" aria-pressed="${choice===id}">${label}</button>`).join('')}</div>
-<button class="btn ${log.focusDone ? '' : 'ghost'} full" data-a="satfocusdone">${ic(log.focusDone ? 'check' : 'flag')}${log.focusDone ? 'Bloco concluído · desfazer' : 'Marcar '+(choice==='animae'?'ANIMAE':'portfólio')+' como feito'}</button>
+<button class="btn ${log.focusDone ? '' : 'ghost'} full" data-a="satfocusdone">${ic(log.focusDone ? 'check' : 'flag')}${log.focusDone ? 'Bloco concluído · desfazer' : 'Marcar '+(choice==='pim'?'PIM':'portfólio')+' como feito'}</button>
 <label>O que fiz hoje? (opcional)</label><textarea data-c="satnote" rows="2" placeholder="Uma aula, um exercício, uma entrega…">${esc(log.note || '')}</textarea>
 <div class="mut">${status}. Salvo no Meu Dia. Com sincronização ativada, entra no resumo diário do Notion.</div>
 <button class="btn sm ghost" data-a="satsync">${ic('sync')}Enviar registro ao Notion</button>
-${history.length ? '<div class="grp">Últimos sábados</div>'+history.map(([date,v])=>`<div class="mut">${date.split('-').reverse().join('/')} · ${v.pythonDone?'Python ✓':'Python —'} · ${v.focusDone?(v.focus==='animae'?'ANIMAE ✓':'Portfólio ✓'):'Segundo bloco —'}</div>`).join('') : ''}
+${history.length ? '<div class="grp">Últimos sábados</div>'+history.map(([date,v])=>`<div class="mut">${date.split('-').reverse().join('/')} · ${v.pythonDone?'Python ✓':'Python —'} · ${v.focusDone?(v.focus==='pim'?'PIM ✓':'Portfólio ✓'):'Segundo bloco —'}</div>`).join('') : ''}
 </div>`;
 }
 /* ---------- HOME SIMPLES (modo foco): 3 blocos, sem contagem, sem avisos ---------- */
@@ -719,15 +719,15 @@ function respirar() {
   m.addEventListener('click', e => { if (e.target === m || e.target.dataset.x !== undefined) end(); });
 }
 function vFoco() {
-  const k = dkey(), ed = !!ui.focoEdit, fer = feriado(k), items = focoItems().filter(x => ed || !fer || x.id !== 'trab');
-  const top = homeModeNav();
+  const k = dkey(), ed = !!ui.focoEdit, fer = feriado(k), items = focoItems().filter(x => ed || ((!fer || x.id !== 'trab') && !(x.id === 'est' && dkey() < '2027-01-04' && dkey() >= '2026-12-18') && !(x.id === 'est' && dkey() >= '2027-01-04' && dkey() <= '2027-03-07' && new Date().getDay() === 0)));
+  const top = homeModeNav() + concursoHomeCard();
   const pr = S.prios[k] || [{}, {}, {}], pst = i => { const p = pr[i] || {}; return p.s || (p.d ? 'done' : ''); };
   const prios = `<div class="card"><h2 class="px">${ic('bullseye')}<span>Prioridades</span></h2>${[0, 1, 2].map(i => { const s = pst(i); return `<div class="pri"><button class="st ${s === 'done' ? 'done' : s === 'no' ? 'no' : ''}" data-a="prcyc" data-v="${i}" aria-label="Prioridade ${i + 1}">${s === 'done' ? ic('check') : s === 'no' ? ic('close') : ''}</button><input type="text" data-c="pt" data-v="${i}" value="${esc(pr[i] && pr[i].t)}" placeholder="Prioridade ${i + 1} (escreva ou apague)"></div>`; }).join('')}</div>`;
   const tile = it => { const d = focoDone(it, k); return `<div class="ftile ${d ? 'done' : ''}"><button class="fmain" data-a="focot" data-v="${esc(it.id)}" aria-pressed="${d}"><span class="fck">${d ? ic('check') : ''}</span><span class="ftx">${esc(it.t)}</span></button>${ed ? `<button class="chip sm" data-a="focomv" data-v="${esc(it.id)}" aria-label="Mudar período de ${esc(it.t)}">${FW.find(x => x[0] === it.w)[1]}</button><button class="chip sm" data-a="focoren" data-v="${esc(it.id)}" aria-label="Renomear ${esc(it.t)}">${ic('edit')}</button><button class="chip sm" data-a="focodel" data-v="${esc(it.id)}" aria-label="Remover ${esc(it.t)}">${ic('trash')}</button>` : ''}</div>`; };
   const hr = new Date().getHours(), cur = hr < 12 ? 'm' : hr < 18 ? 't' : 'n';
   const blocks = FW.map(([w, nm]) => { const l = items.filter(x => x.w === w); if (!l.length && !ed) return ''; return `<div class="card fper ${w === cur ? 'now' : ''}"><div class="row sp"><h3 class="px">${nm}</h3>${w === cur ? '<span class="mut">agora</span>' : ''}</div>${l.map(tile).join('') || '<div class="mut">Nada aqui.</div>'}${ed ? `<button class="btn sm ghost" data-a="focoadd" data-v="${w}">${ic('plus')}Adicionar em ${nm}</button>` : ''}</div>`; }).join('');
   const sl = S.study[new Date().getDay()] || {};
-  const tema = (sl.theme ? `<div class="mut">Estudo de hoje: ${esc(sl.theme)}</div>` : '') + '';
+  const tema = (dkey() >= '2027-03-08' && sl.theme ? `<div class="mut">Estudo de hoje: ${esc(sl.theme)}</div>` : '');
   if (fer && !ed) return top + ferBanner(fer);
   const ferB = '';
   const hard = !!S.hardDay[k], night = hr >= 20, care = cuidarCard(k);
@@ -737,7 +737,7 @@ function vFoco() {
   return top + ferB + (night ? care : '') + healthHomeCard(k) + waterCard(k) + prios + blocks + tema + guard27Card() + road + (night ? '' : care) + tools;
 }
 function vHoje() {
-  const seg = homeModeNav();
+  const seg = homeModeNav() + concursoHomeCard();
   if (ui.hv === 'semana') return seg + vAgenda();
   if (FOCO()) return vFoco();
   { const fer = feriado(); if (fer) return seg + ferBanner(fer); }
@@ -759,7 +759,7 @@ function vHoje() {
   /* 3) Missões em accordion */
   ['m', 't', 'n'].forEach(w => {
     let items = habs.filter(h => h.when === w).map(h => ({ o: h.ord ?? 50, h }));
-    if (w === 'm' && !hard && ((dow >= 1 && dow <= 5) || (st.theme && dow === 6))) items.push({ o: 3, study: 1 });
+    if (w === 'm' && !hard && ((dow >= 1 && dow <= 5) || (st.theme && dow === 6 && (k < '2026-12-18' || k > '2027-03-07')))) items.push({ o: 3, study: 1 });
     if (!items.length) return;
     items.sort((a, c) => ((a.h ? a.h.at : '06:00') ? tm(a.h ? a.h.at : '06:00') : 5000 + a.o) - ((c.h ? c.h.at : '06:00') ? tm(c.h ? c.h.at : '06:00') : 5000 + c.o));
     const done = items.filter(i => i.study ? sl.done : stOf(k, i.h.id) === 'done').length;
@@ -790,7 +790,7 @@ const blkFields = x => [
 ];
 
 /* ---------- Estudos ---------- */
-function vEstudos() { return vPlano(); }
+function vEstudos() { return vConcurso(); }
 function planoFoco() {
   const today = new Date().getDay(), k = dkey(), sl = S.studyLog[k] || {}, st = S.study[today] || {}, sy = (S.settings && S.settings.sync) || {};
   const pr = (S.prios[k] || []).map(p => p && p.t).filter(Boolean);
@@ -1271,7 +1271,7 @@ function render() { if (rq) return; rq = requestAnimationFrame(() => { rq = 0; r
 function renderNow() {
   chipMem.pos = [...document.querySelectorAll('#view .chips, #top .chips')].map(c => c.scrollLeft);
   const n = new Date(), k = dkey(n), hr = n.getHours();
-  const titles = { hoje: [hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite', `${DF[n.getDay()]}, ${n.getDate()}/${n.getMonth() + 1}`], corpo: ['Corpo', 'Treino 3x por semana, dieta e evolução'], estudos: ['Estudos', 'Manhã 06h–07h · noite 20h–21h · sábado 09h–12h'], desafios: ['Desafios', 'Detox e melhorar'], mais: ['Mais', 'Jornada, dinheiro, semana e ajustes'] };
+  const titles = { hoje: [hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite', `${DF[n.getDay()]}, ${n.getDate()}/${n.getMonth() + 1}`], corpo: ['Corpo', 'Treino 3x por semana, dieta e evolução'], estudos: ['Estudos', dkey() <= '2027-03-07' ? 'COREN · manhã 06h–08h15 · sábado 08h30–12h · noites livres' : 'Pós-prova · base geral, próximos editais e projetos'], desafios: ['Desafios', 'Detox e melhorar'], mais: ['Mais', 'Jornada, dinheiro, semana e ajustes'] };
   let [h, p] = titles[ui.tab];
   /* migalhas: o título mostra a tela em que você está e o caminho até ela */
   const MN = { jor: 'Jornada', din: 'Dinheiro', prog: 'Semana', eu: 'Eu', hab: 'Missões', cfg: 'Ajustes', vida: 'Mapa da vida', rem: 'Lembretes', loja: 'Loja', rev: 'Revisão', pork: 'Porkinho', exp: 'Quero explorar', laz: 'Tempo livre' };
@@ -1350,7 +1350,7 @@ const A = {
   nightdone: () => { const k = dkey(), c = S.studyLog[k] || {}; S.studyLog[k] = Object.assign({}, c, { night: !c.night }); save(); },
   studydone: () => { const k = dkey(); S.studyLog[k] = Object.assign({}, S.studyLog[k], { done: !(S.studyLog[k] && S.studyLog[k].done) }); save(); },
   satpython: () => { const k=dkey(), l=S.saturdayLog[k]=S.saturdayLog[k]||{}; l.pythonDone=!l.pythonDone; save(); },
-  satfocus: v => { if (!['portfolio','animae'].includes(v)) return false; const k=dkey(), l=S.saturdayLog[k]=S.saturdayLog[k]||{}; if(l.focus!==v){l.focus=v;l.focusDone=false;} save(); },
+  satfocus: v => { if (!['portfolio','pim'].includes(v)) return false; const k=dkey(), l=S.saturdayLog[k]=S.saturdayLog[k]||{}; if(l.focus!==v){l.focus=v;l.focusDone=false;} save(); },
   satfocusdone: () => { const k=dkey(), l=S.saturdayLog[k]=S.saturdayLog[k]||{}; l.focus=l.focus||'portfolio';l.focusDone=!l.focusDone;save(); },
   satsync: () => { doSync(false); return false; },
   mood: (v, w) => { const k = dkey(); S.mood[k] = S.mood[k] || {}; S.mood[k][v] = S.mood[k][v] === +w ? undefined : +w; save(); ui.open.mood = true; },
@@ -1933,7 +1933,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 document.addEventListener('change', e => { const el = e.target.closest('[data-c]'); if (el && C[el.dataset.c]) C[el.dataset.c](el.value, el.dataset.v, el); });
 document.addEventListener('toggle', e => { const d = e.target; if (d.tagName === 'DETAILS' && d.dataset.w) ui.open[d.dataset.w] = d.open; }, true);
 
-dinInit(); euInit(); arvoreInit(); vidaInit(); lvInit(); dietInit(); healthDietInit(); healthActionsInit(); guard27ActionsInit(); trInit(); visaoInit(); load(); healthRoutineInit(); guard27Init(); applyTheme(); save(); render();
+dinInit(); euInit(); arvoreInit(); vidaInit(); lvInit(); dietInit(); healthDietInit(); healthActionsInit(); guard27ActionsInit(); trInit(); visaoInit(); load(); healthRoutineInit(); guard27Init(); concursoInit(); applyTheme(); save(); render();
 if (notifs().some(n => n.id.startsWith('g:')) && S.settings.notifSeen !== dkey()) { S.settings.notifSeen = dkey(); save(); notifOpen(); }
 setInterval(() => {
   const s = S.session, t = $('#restTxt'), el = $('#elap');
