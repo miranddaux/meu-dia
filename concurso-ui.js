@@ -101,6 +101,12 @@ function conNota(k){
   return o;
 }
 const conDetalhe=(k,slot)=>{const t=conNota(k)[slot.when.split('–')[0]]||slot.material||'';if(t.replace(/\.$/,'')===slot.title)return '';return t.charAt(0).toUpperCase()+t.slice(1);};
+/* Tarefa concluída no Notion (pelo Claude ou pelo celular) marca os blocos de hoje sozinha, uma vez. */
+function conFromNotion(){
+  const k=dkey(),r=conRoad(k);if(!r||r.status!=='Concluído')return;
+  const st=conStore();st.doNotion=st.doNotion||{};if(st.doNotion[k]||conDayDone(k))return;
+  conDaySlots(k).forEach(x=>{st.done[k+'|'+x.id]=true;});st.doNotion[k]=true;save();
+}
 function conDoneSet(k,id){
   if(k>dkey()||k<CON_INICIO||k===CON_PROVA||!conDaySlots(k).some(x=>x.id===id))return false;
   const st=conStore(),key=k+'|'+id,antes=conDayDone(k);
@@ -151,13 +157,28 @@ function diaMarco(k){
 const DIA_HORA={trab:'09h–17h',trn:'17h'};
 function diaCard(k,items){
   const n=conDate(k).getDay(),fer=feriado(k),ferias=g27Vacation(k),slots=ferias?[]:conDaySlots(k),st=conStore();
-  const row=(on,a,v,hora,t,sub)=>'<button type="button" class="dia-row '+(on?'on':'')+'" data-a="'+a+'" data-v="'+esc(v)+'" aria-pressed="'+on+'"><span class="fck">'+(on?ic('check'):'')+'</span><span class="dia-tx"><b>'+esc(t)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><span class="dia-h">'+esc(hora||'')+'</span></button>';
-  const l=slots.map(s=>{const on=!!st.done[k+'|'+s.id];return {on,h:row(on,'conDone',k+'|'+s.id,s.when.split('–')[0],s.title,conDetalhe(k,s))};});
-  items.filter(x=>!(x.id==='est'&&(slots.length||ferias||n===0||k===CON_PROVA))).filter(x=>!(x.id==='trab'&&(ferias||fer||n===0||n===6))).filter(x=>!(x.id==='trn'&&![1,3,5].includes(n))).forEach(x=>{const on=focoDone(x,k);l.push({on,h:row(on,'focot',x.id,DIA_HORA[x.id]||'',x.t,'')});});
-  const feitos=l.filter(x=>x.on).length;
+  const item=(on,a,v,hora,t,sub)=>({on,a,v,hora:hora||'',t,sub:sub||''});
+  const l=slots.map(s=>item(!!st.done[k+'|'+s.id],'conDone',k+'|'+s.id,s.when.split('–')[0],s.title,conDetalhe(k,s)));
+  let trabalho=false;
+  items.forEach(x=>{
+    if(x.id==='est'&&(slots.length||ferias||n===0||k===CON_PROVA))return;
+    if(x.id==='trab'){trabalho=!(ferias||fer||n===0||n===6);return;} /* trabalho é horário, não tarefa para marcar */
+    if(x.id==='trn'&&![1,3,5].includes(n))return;
+    l.push(item(focoDone(x,k),'focot',x.id,DIA_HORA[x.id]||'',x.t,''));
+  });
+  const attr=x=>'data-a="'+x.a+'" data-v="'+esc(x.v)+'" aria-pressed="'+x.on+'"';
+  const row=x=>'<button type="button" class="dia-row '+(x.on?'on':'')+'" '+attr(x)+'><span class="fck">'+(x.on?ic('check'):'')+'</span><span class="dia-tx"><b>'+esc(x.t)+'</b></span><span class="dia-h">'+esc(x.hora)+'</span></button>';
+  const falta=l.filter(x=>!x.on),feitos=l.filter(x=>x.on),agora=falta[0];
   const aviso=k===CON_PROVA?'Prova do COREN à tarde. Documento com foto, caneta preta ou azul e cartão com o local.':ferias?'Férias. Sem estudo e sem cobrança.':fer?fer+': o estudo de hoje é opcional.':n===0?'Domingo livre.':'';
-  const mc=diaMarco(k);
-  return '<div class="card dia"><div class="row sp"><h2 class="px">'+ic('sun')+'<span>Hoje</span></h2>'+(l.length?'<span class="mut">'+feitos+' de '+l.length+'</span>':'')+'</div>'+(aviso?'<p class="dia-av">'+esc(aviso)+'</p>':'')+l.map(x=>x.h).join('')+(mc?'<button type="button" class="dia-mc" data-a="conOpen">'+ic('flag')+'<span>'+esc(mc)+'</span></button>':'')+'</div>';
+  let out='<div class="card dia"><h2 class="sr">Hoje</h2>'+(aviso?'<p class="dia-av">'+esc(aviso)+'</p>':'');
+  if(agora)out+='<div class="dia-agora"><span class="dia-h">'+esc(agora.hora||'Hoje')+'</span><b>'+esc(agora.t)+'</b>'+(agora.sub?'<p>'+esc(agora.sub)+'</p>':'')+'<button type="button" class="btn full" '+attr(agora)+'>'+ic('check')+'Feito</button></div>';
+  else if(l.length)out+='<p class="dia-fim">Tudo feito por hoje. Pode descansar.</p>';
+  if(falta.length>1)out+='<div class="dia-depois">'+falta.slice(1).map(row).join('')+'</div>';
+  if(trabalho)out+='<p class="dia-info">Trabalho · '+DIA_HORA.trab+'</p>';
+  if(feitos.length)out+='<details class="dia-feitos" data-w="feitos" '+(ui.open.feitos?'open':'')+'><summary>'+ic('check')+'<span>'+feitos.length+(feitos.length>1?' feitos':' feito')+'</span></summary>'+feitos.map(row).join('')+'</details>';
+  const m=DIA_MARCOS.find(x=>x[0]>=k);
+  if(m&&(conDate(m[0])-conDate(k))/864e5<=7)out+='<button type="button" class="dia-mc" data-a="conOpen">'+ic('flag')+'<span>'+esc(diaMarco(k))+'</span></button>';
+  return out+'</div>';
 }
 function conTimeline(w){
   const b=conRange(w);
@@ -205,14 +226,14 @@ function conAfter(){
   for(let i=0;i<7;i++){const k=conPlus(seg,i),on=k===sel;dias+='<button type="button" data-a="conDay" data-v="'+k+'" class="con-day '+(on?'is-on':'')+'" aria-pressed="'+on+'"><span>'+CON_WEEKDAYS[conDate(k).getDay()]+'</span><b>'+k.slice(8,10)+'</b>'+(conDayDone(k)?'<span class="con-day-mark">✓</span>':'')+'</button>';}
   dias+='</div>';
   const sl=conPosSlots(sel);
-  return '<div class="con-shell"><section class="con-hero"><h2>Concurso, código e design</h2><p>Se um edital for escolhido, ele ocupa os blocos de concurso primeiro. Fica sempre 1 bloco de código e 1 de UI/UX por semana.</p></section><section class="con-panel">'+dias+(sl.length?'<div class="con-slots">'+sl.map((x,i)=>conSlotCard(sel,x,i)).join('')+'</div>':'<p class="con-hint">Domingo livre.</p>')+'</section>'+conGrades()+conMais()+'</div>';
+  return '<div class="con-shell"><section class="con-hero calmo"><h2>Concurso, código e design</h2><p>Só de manhã, um bloco de cada vez.</p></section><section class="con-panel">'+dias+(sl.length?'<div class="con-slots">'+sl.map((x,i)=>conSlotCard(sel,x,i)).join('')+'</div>':'<p class="con-hint">Domingo livre.</p>')+'</section>'+(conStore().results.length?conGrades():'<details class="card con-res" data-w="conres" '+(ui.open.conres?'open':'')+'><summary>Registrar resultado</summary>'+conGrades()+'</details>')+conMais()+'</div>';
 }
 function vConcurso(){
   if(S.settings.sync&&S.settings.sync.key)setTimeout(()=>roadFetch(false),0);
   const phase=conPhase();
   if(phase==='after')return conAfter();
   const st=conStats(),w=conSelectedWeek(),day=conSelectedDay(w),diff=Math.max(0,Math.round((conDate(CON_PROVA)-conDate(dkey()))/864e5));
-  return '<div class="con-shell"><section class="con-hero"><h2>'+(diff?diff+(diff===1?' dia':' dias')+' para a prova':'A prova é hoje')+'</h2><p>COREN-SP · 07/03, à tarde'+(phase==='pre'?' · começa em 04/01':'')+'</p><div class="con-progress" role="progressbar" aria-label="Dias de estudo completos" aria-valuemin="0" aria-valuemax="54" aria-valuenow="'+st.finished+'"><span style="width:'+(st.finished/54*100)+'%"></span></div><p>'+st.finished+' de 54 dias de estudo</p></section><section class="con-panel">'+conTimeline(w)+conDayChoices(w,day)+conWeekContent(w)+'</section>'+conGrades()+conMais()+'</div>';
+  return '<div class="con-shell"><section class="con-hero calmo"><h2>'+(diff?'Um dia de cada vez':'A prova é hoje')+'</h2><p>COREN-SP · prova em 07/03'+(phase==='pre'?' · começa em 04/01':st.finished?' · '+st.finished+(st.finished===1?' dia feito':' dias feitos'):'')+'</p></section><section class="con-panel">'+conTimeline(w)+conDayChoices(w,day)+conWeekContent(w)+'</section>'+(conStore().results.length?conGrades():'<details class="card con-res" data-w="conres" '+(ui.open.conres?'open':'')+'><summary>Registrar resultado</summary>'+conGrades()+'</details>')+conMais()+'</div>';
 }
 function concursoInit(){
   conStore();

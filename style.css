@@ -550,3 +550,24 @@ main#view{gap:16px}
 .con-mais>summary{font-weight:700;font-size:15px;min-height:44px;display:flex;align-items:center;cursor:pointer}
 .con-mais:not([open]){padding-block:4px}
 details.card>.card,.con-mais .card{box-shadow:none;border:0;padding-inline:0}
+
+/* v103: Home calma */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ndot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.hud button{position:relative}
+.dia-agora{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s2) 0 var(--s1)}
+.dia-agora>b{font-size:24px;line-height:32px}
+.dia-agora p{margin:0;color:var(--mut)}
+.dia-agora .btn{margin-top:var(--s2);min-height:48px}
+.dia-depois{margin-top:var(--s2)}
+.dia-depois .dia-tx b{font-weight:400}
+.dia-info,.dia-fim{margin:var(--s2) 0 0;color:var(--mut);font-size:14px}
+.dia-fim{color:var(--ink);font-size:18px;line-height:24px}
+.dia-feitos summary{display:flex;gap:var(--s2);align-items:center;min-height:44px;color:var(--mut);font-size:14px;cursor:pointer;list-style:none}
+.dia-feitos summary::-webkit-details-marker{display:none}
+.card.agua{flex-direction:row;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3)}
+.agua .btn{min-width:44px;min-height:44px}
+.maisbox>summary{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--mut);cursor:pointer;list-style:none}
+.maisbox>summary::-webkit-details-marker{display:none}
+.con-hero.calmo h2{margin:0;font-size:18px;line-height:24px}
+.con-res>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
