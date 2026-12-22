@@ -61,7 +61,7 @@ function rpgAvatar(cls, size) {
 }
 function rpgCard(full) {
   const r = rpgStats(), pct = Math.min(100, Math.round(r.cur / r.next * 100));
-  const hero = `<div class="card rpg-hero"><div class="row"><div class="rpg-ava">${rpgAvatar(r.cls, 88)}</div><div class="grow"><div class="px rpg-lv">LV ${r.level} · ${esc(r.cls.toUpperCase())}</div><b>Product Designer, UI Mage</b><div class="bar"><i style="width:${pct}%"></i></div><div class="mut">${r.road ? `${r.road.toLocaleString('pt-BR')} XP do Roadmap · faltam ${r.toNext.toLocaleString('pt-BR')} para o Lv ${r.level + 1}` : 'Ligue o Notion para ler o XP do Roadmap.'}</div></div></div><div class="mut">+ ${r.life.toLocaleString('pt-BR')} XP das outras áreas da vida · ${r.free} ponto${r.free === 1 ? '' : 's'} de atributo para distribuir.${r.synced ? '' : ' (XP do Notion ainda não lido)'}</div><div class="row"><button class="btn sm ghost" data-a="lvtest">${ic('zap')}Ver a animação de nível</button></div></div>`;
+  const hero = `<div class="card rpg-hero"><div class="row"><div class="rpg-ava">${rpgAvatar(r.cls, 88)}</div><div class="grow"><div class="px rpg-lv">LV ${r.level} · ${esc(r.cls.toUpperCase())}</div><b>Product Designer, UI Mage</b><div class="bar"><i style="width:${pct}%"></i></div><div class="mut">${r.road ? `${r.road.toLocaleString('pt-BR')} XP do Roadmap · faltam ${r.toNext.toLocaleString('pt-BR')} para o Lv ${r.level + 1}` : 'Ligue o Notion para ler o XP do Roadmap.'}</div></div></div><div class="mut">+ ${r.life.toLocaleString('pt-BR')} XP das outras áreas da vida · ${r.free} ponto${r.free === 1 ? '' : 's'} de atributo para distribuir.${r.synced ? '' : ' (XP do Notion ainda não lido)'}</div></div>`;
   return full ? hero + rpgParts() : hero;
 }
 function rpgParts() {

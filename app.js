@@ -1,7 +1,7 @@
 'use strict';
 /* Meu Dia v3 — app pessoal (PWA). Dados ficam só neste aparelho (localStorage; fotos em IndexedDB). */
 const $ = (s, r = document) => r.querySelector(s);
-const APP_V = 'v101';
+const APP_V = 'v103';
 const WEB_PREVIEW = /github\.io$/.test(location.hostname);
 if (WEB_PREVIEW) { const f0 = window.fetch.bind(window); window.fetch = (u, o) => /\.netlify\/functions|netlify\.app/.test(String(u && u.url || u)) ? Promise.reject(new Error('Na versão web, Notion e planilha ficam desligados.')) : f0(u, o); }
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -44,7 +44,9 @@ const sharesOf = list => {
   return o;
 };
 const goalShare = g => sharesOf(S.goals)[g.id] || 0;
-const goalM = (g, mo) => Math.round(planTotal(mo) * goalShare(g));
+/* v103: se a planilha do mês já foi lida, o valor de cada meta é o da linha dela (COLCHÃO PESSOAL, META CASAL). */
+const sheetMeta = (g, mo) => { const c = typeof planCache === 'function' ? planCache(mo) : null, l = c && c.despesas; if (!l || !l.some(x => /COLCH|META CASAL/i.test(x.desc))) return null; const rx = /casal/i.test(g.title) ? /META CASAL/i : /mini/i.test(g.title) || (/reserva|colch/i.test(g.title) && !S.goals.some(x => /mini/i.test(x.title))) ? /COLCH/i : null; return rx ? l.filter(x => rx.test(x.desc)).reduce((t, x) => t + num(x.valor), 0) : 0; };
+const goalM = (g, mo) => { const v = sheetMeta(g, mo); return v == null ? Math.round(planTotal(mo) * goalShare(g)) : v; };
 const goalEta = g => {
   const rest = Math.max(0, num(g.target) - num(g.saved)); if (!num(g.target)) return ''; if (rest <= 0) return 'meta batida';
   const mo0 = dkey().slice(0, 7), sim = S.goals.map(x => ({ id: x.id, title: x.title, target: num(x.target), saved: num(x.saved), w: x.w }));
@@ -57,7 +59,7 @@ const goalEta = g => {
 };
 const goalFields = g => [{ k: 'title', label: 'Meta', value: g.title }, { k: 'target', label: 'Valor alvo (R$)', type: 'number', value: g.target }, { k: 'saved', label: 'Já guardado (R$)', type: 'number', value: g.saved || 0 }, { k: 'w', label: 'Prioridade (quem recebe mais do valor guardado)', type: 'select', value: String(g.w || 1), options: [['1', 'Normal'], ['2', 'Alta'], ['3', 'Máxima']] }];
 const goalClean = r => { const o = { ...r }; o.w = num(r.w) || 1; return o; };
-const goalDue = (g, k) => { const mo = k.slice(0, 7); return goalShare(g) > 0 && k >= payDay(mo) && !((S.goalPaid || {})[mo] || {})[g.id]; };
+const goalDue = (g, k) => { const mo = k.slice(0, 7), v = sheetMeta(g, mo); return (v == null ? goalShare(g) > 0 : v > 0 && num(g.target) > num(g.saved)) && k >= payDay(mo) && !((S.goalPaid || {})[mo] || {})[g.id]; };
 /* ---- Dia do pagamento: 5º dia útil (sem sábado, domingo e feriados nacionais) ---- */
 const payNth = () => Math.max(1, Math.min(15, Math.round(num((S.settings.plan || {}).payNth)) || 5));
 const easterOf = y => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), dy = (h + l - 7 * m + 114) % 31 + 1; return new Date(y, mo - 1, dy); };
@@ -649,6 +651,10 @@ function waterCard(k) {
   const on = g ? Math.min(10, Math.floor(ml / g * 10)) : 0;
   return `<div class="card slim">${sec('drop', 'Mana', `<b>${L(ml)}${g ? ' / ' + L(g) : ''} L</b>`)}<div class="segs">${[...Array(10)].map((_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</div>${g && ml >= g ? `<div class="mut">Meta batida!${S.settings.gamify ? ' +1 moeda' : ''}</div>` : ''}<div class="row wrap"><button class="btn sm" data-a="water" data-v="${Cp}">+ copo ${Cp}</button><button class="btn sm" data-a="water" data-v="${B}">+ garrafa ${L(B)} L</button><button class="btn sm ghost" data-a="water" data-v="${-Cp}" aria-label="Tirar ${Cp} ml">− ${Cp}</button></div></div>`;
 }
+function waterLine(k) {
+  const g = num(S.settings.waterGoal), ml = S.water[k] || 0, Cp = num(S.settings.cup) || 300;
+  return `<div class="card agua">${ic('drop')}<span class="grow"><b>${L(ml)}</b>${g ? ' de ' + L(g) : ''} L de água</span><button class="btn sm ghost" data-a="water" data-v="${-Cp}" aria-label="Desfazer um copo" ${ml ? '' : 'disabled'}>−</button><button class="btn sm" data-a="water" data-v="${Cp}">+ copo</button></div>`;
+}
 function chRow(c, k) {
   const n = Math.min(c.days, chDays(c)), done = c.log[k] === 'ok', fin = !!c.completedAt, started = c.start <= k, det = c.kind !== 'melhorar';
   let btns;
@@ -697,7 +703,7 @@ const focoItems = () => (S.focoItems && S.focoItems.length ? S.focoItems : FDEF)
 const focoDone = (it, k) => !!((S.focoLog && S.focoLog[k] || {})[it.id]) || (it.id === 'est' && !!(S.studyLog[k] || {}).done) || (it.id === 'trn' && typeof trDone === 'function' && trDone(k).length > 0);
 /* ---------- Cuidar de mim (v82): humor em 1 toque, dia difícil, respirar, esvaziar a cabeça ---------- */
 const MOODS = [['mood-sad', 1, 'Muito mal'], ['mood-sad', 2, 'Mal'], ['mood-neutral', 3, 'Ok'], ['mood-happy', 4, 'Bem'], ['mood-happy', 5, 'Muito bem']];
-function cuidarCard(k) {
+function cuidarCard(k, simples) {
   const md = S.mood[k] || {}, hard = !!S.hardDay[k], dump = S.dump || [], hr = new Date().getHours();
   const moodRow = `<div class="chips mrow">${MOODS.map(([i, v, l]) => `<button class="chip ${md.m === v ? 'on' : ''}" data-a="mood" data-v="m" data-w="${v}" aria-label="${l}">${ic(i)}${v}</button>`).join('')}</div>`;
   const low = md.m && md.m <= 2 ? `<div class="banner">${ic('heart')}<span>Dia pesado, tudo bem sentir isso. ${hard ? '' : 'Que tal ligar o Dia difícil e fazer só o mínimo? '} Se piorar muito, fale com alguém ou ligue 188 (CVV).</span></div>` : '';
@@ -705,6 +711,7 @@ function cuidarCard(k) {
   const dumpBody = `<div class="mut">Escreveu aqui, pode soltar da cabeça. Quando resolver (ou perceber que não depende de você), toque no X.</div><input data-c="dumpadd" placeholder="O que está pesando? (Enter para guardar)" enterkeyhint="done">${dump.map(d => `<div class="row sp dumpi"><span class="grow">${esc(d.t)}</span><span class="mut">${sd2(d.d)}</span>${ib('close', 'Soltar: ' + d.t, 'dumpdel', d.id)}</div>`).join('')}`;
   const dumpAcc = `<details class="dumpbox" data-w="dump" ${(ui.open.dump !== undefined ? ui.open.dump : hr >= 20) ? 'open' : ''}><summary><b>Esvaziar a cabeça</b><span class="mut">${dump.length ? dump.length + ' guardado(s)' : 'antes de dormir'}</span></summary>${dumpBody}</details>`;
   const good = `<input data-c="mgood" value="${esc(md.good)}" placeholder="1 coisa boa de hoje (opcional)">`;
+  if (simples) return `<div class="card cuidar"><h2 class="px">${ic('heart')}<span>Como estou</span></h2>${moodRow}${low}${acts}${dumpAcc}</div>`;
   return `<div class="card cuidar"><div class="row sp"><h3 class="px">${ic('heart')}<span>Cuidar de mim</span></h3><span class="mut">privado</span></div><div class="mut">Como você está agora?</div>${moodRow}${low}${acts}${dumpAcc}${good}</div>`;
 }
 function respirar() {
@@ -720,24 +727,20 @@ function respirar() {
 }
 function vFoco() {
   const k = dkey(), ed = !!ui.focoEdit, fer = feriado(k), items = focoItems().filter(x => ed || ((!fer || x.id !== 'trab') && !(x.id === 'est' && dkey() < '2027-01-04' && dkey() >= '2026-12-18') && !(x.id === 'est' && dkey() >= '2027-01-04' && dkey() <= '2027-03-07' && new Date().getDay() === 0)));
-  const top = homeModeNav() + concursoHomeCard();
-  const pr = S.prios[k] || [{}, {}, {}], pst = i => { const p = pr[i] || {}; return p.s || (p.d ? 'done' : ''); };
-  const prios = `<div class="card"><h2 class="px">${ic('bullseye')}<span>Prioridades</span></h2>${[0, 1, 2].map(i => { const s = pst(i); return `<div class="pri"><button class="st ${s === 'done' ? 'done' : s === 'no' ? 'no' : ''}" data-a="prcyc" data-v="${i}" aria-label="Prioridade ${i + 1}">${s === 'done' ? ic('check') : s === 'no' ? ic('close') : ''}</button><input type="text" data-c="pt" data-v="${i}" value="${esc(pr[i] && pr[i].t)}" placeholder="Prioridade ${i + 1} (escreva ou apague)"></div>`; }).join('')}</div>`;
+  if (S.settings.sync && S.settings.sync.key) setTimeout(() => roadFetch(false), 0);
+  const pr = S.prios[k] || [{}, {}, {}], prN = Math.min(3, 1 + pr.filter(p => p && p.t).length), pst = i => { const p = pr[i] || {}; return p.s || (p.d ? 'done' : ''); };
+  const prios = `<div class="grp">Uma coisa que não pode faltar</div>${[0, 1, 2].filter(i => i < prN).map(i => { const s = pst(i); return `<div class="pri"><button class="st ${s === 'done' ? 'done' : s === 'no' ? 'no' : ''}" data-a="prcyc" data-v="${i}" aria-label="Prioridade ${i + 1}">${s === 'done' ? ic('check') : s === 'no' ? ic('close') : ''}</button><input type="text" data-c="pt" data-v="${i}" value="${esc(pr[i] && pr[i].t)}" placeholder="Opcional"></div>`; }).join('')}`;
   const tile = it => { const d = focoDone(it, k); return `<div class="ftile ${d ? 'done' : ''}"><button class="fmain" data-a="focot" data-v="${esc(it.id)}" aria-pressed="${d}"><span class="fck">${d ? ic('check') : ''}</span><span class="ftx">${esc(it.t)}</span></button>${ed ? `<button class="chip sm" data-a="focomv" data-v="${esc(it.id)}" aria-label="Mudar período de ${esc(it.t)}">${FW.find(x => x[0] === it.w)[1]}</button><button class="chip sm" data-a="focoren" data-v="${esc(it.id)}" aria-label="Renomear ${esc(it.t)}">${ic('edit')}</button><button class="chip sm" data-a="focodel" data-v="${esc(it.id)}" aria-label="Remover ${esc(it.t)}">${ic('trash')}</button>` : ''}</div>`; };
   const hr = new Date().getHours(), cur = hr < 12 ? 'm' : hr < 18 ? 't' : 'n';
   const blocks = FW.map(([w, nm]) => { const l = items.filter(x => x.w === w); if (!l.length && !ed) return ''; return `<div class="card fper ${w === cur ? 'now' : ''}"><div class="row sp"><h3 class="px">${nm}</h3>${w === cur ? '<span class="mut">agora</span>' : ''}</div>${l.map(tile).join('') || '<div class="mut">Nada aqui.</div>'}${ed ? `<button class="btn sm ghost" data-a="focoadd" data-v="${w}">${ic('plus')}Adicionar em ${nm}</button>` : ''}</div>`; }).join('');
-  const sl = S.study[new Date().getDay()] || {};
-  const tema = (dkey() >= '2027-03-08' && sl.theme ? `<div class="mut">Estudo de hoje: ${esc(sl.theme)}</div>` : '');
-  if (fer && !ed) return top + ferBanner(fer);
-  const ferB = '';
-  const hard = !!S.hardDay[k], night = hr >= 20, care = cuidarCard(k);
-  const tools = `<div class="row wrap"><button class="btn sm ghost" data-a="focoed">${ed ? 'Pronto' : 'Editar blocos'}</button><button class="chip" data-a="remadd">${ic('bell')}Novo lembrete</button></div>`;
-  if (hard && !ed) return top + `<div class="banner">${ic('shield')}<span>Dia difícil: hoje vale o mínimo. Beba água, faça 1 prioridade se der e cuide de você. O resto fica para outro dia, sem dívida.</span></div>` + care + waterCard(k) + prios + tools;
-  const road = S.settings.sync && S.settings.sync.key ? roadCard() : '';
-  return top + ferB + (night ? care : '') + healthHomeCard(k) + waterCard(k) + prios + blocks + tema + guard27Card() + road + (night ? '' : care) + tools;
+  if (ed) return blocks + `<div class="row"><button class="btn full" data-a="focoed">Pronto</button></div>`;
+  const hard = !!S.hardDay[k], care = cuidarCard(k, true);
+  const mais = `<details class="maisbox" data-w="maishoje" ${ui.open.maishoje ? 'open' : ''}><summary>Mais opções</summary>${prios}${care}<div class="row wrap"><button class="chip" data-a="remadd">${ic('bell')}Novo lembrete</button><button class="chip" data-a="focoed">Editar o dia</button><button class="chip" data-a="hv" data-v="semana">Ver semana</button><button class="chip" data-a="focooff">Modo completo</button></div></details>`;
+  if (hard) return `<div class="banner">${ic('shield')}<span>Hoje vale o mínimo. Beba água e cuide de você. O resto fica para outro dia, sem dívida.</span></div>` + waterLine(k) + mais;
+  return diaCard(k, focoItems()) + waterLine(k) + mais;
 }
 function vHoje() {
-  const seg = homeModeNav() + concursoHomeCard();
+  const seg = ui.hv !== 'semana' && FOCO() ? '' : homeModeNav() + (ui.hv === 'semana' ? '' : diaCard(dkey(), []));
   if (ui.hv === 'semana') return seg + vAgenda();
   if (FOCO()) return vFoco();
   { const fer = feriado(); if (fer) return seg + ferBanner(fer); }
@@ -1098,12 +1101,12 @@ function granaAll(parts) {
   out += `<div class="grid3"><div><b class="ok">${brl(st.inn)}</b><small>entradas</small></div><div><b class="warnc">${brl(st.out)}</b><small>saídas</small></div><div><b>${brl(st.inn - st.out)}</b><small>saldo</small></div></div>`;
   out += `<button class="btn full pri" data-a="addtx">${ic('plus')}Lançar</button>`;
   const goalRow = g => {
-    const p = num(g.target) ? Math.min(100, num(g.saved) / num(g.target) * 100) : 0, done = num(g.target) > 0 && num(g.saved) >= num(g.target), sh = goalShare(g), key = 'g_' + g.id;
+    const p = num(g.target) ? Math.min(100, num(g.saved) / num(g.target) * 100) : 0, done = num(g.target) > 0 && num(g.saved) >= num(g.target), sh = sheetMeta(g, mo) == null ? goalShare(g) : goalM(g, mo), key = 'g_' + g.id;
     const tag = done ? ['batida', 'ok'] : sh > 0 ? ['agora', 'now'] : ['na fila', 'wait'];
-    return `<details class="goal" data-w="${key}" ${ui.open[key] ? 'open' : ''}><summary><span class="gt"><b>${esc(g.title)}</b><span class="tag ${tag[1]}">${tag[0]}</span></span><span class="mut">${Math.round(p)}%</span></summary><div class="bar"><i style="width:${p}%"></i></div><div class="row sp"><span class="mut">${brl(num(g.saved))} de ${brl(num(g.target))}</span>${sh ? `<b>${brl(goalM(g, mo))}/mês</b>` : ''}</div><div class="mut">${goalEta(g)}</div><div class="row">${((S.goalPaid || {})[mo] || {})[g.id] ? `<span class="btn sm done" role="status">${ic('check')}Guardado</span>` : ''}<button class="btn sm ghost" data-a="goaladd" data-v="${g.id}">+ guardar outro valor</button>${ib('edit', 'Editar meta', 'editgoal', g.id)}</div></details>`;
+    return `<details class="goal" data-w="${key}" ${ui.open[key] ? 'open' : ''}><summary><span class="gt"><b>${esc(g.title)}</b><span class="tag ${tag[1]}">${tag[0]}</span></span><span class="mut">${Math.round(p)}%</span></summary><div class="bar"><i style="width:${p}%"></i></div><div class="row sp"><span class="mut">${brl(num(g.saved))} de ${brl(num(g.target))}</span>${sh ? `<b>${brl(goalM(g, mo))}/mês</b>` : ''}</div><div class="mut">${sheetMeta(g, mo) == null ? goalEta(g) : 'Valor deste mês: vem da planilha.'}</div><div class="row">${((S.goalPaid || {})[mo] || {})[g.id] ? `<span class="btn sm done" role="status">${ic('check')}Guardado</span>` : ''}<button class="btn sm ghost" data-a="goaladd" data-v="${g.id}">+ guardar outro valor</button>${ib('edit', 'Editar meta', 'editgoal', g.id)}</div></details>`;
   };
   const howto = `<details class="how"><summary>Como usar</summary><ol class="mut"><li>No 5º dia útil o sino avisa quanto guardar.</li><li>Faça o depósito no PicPay (ou deixe automático).</li><li>Toque <b>Guardei</b> no sino. O app soma na meta e lança na planilha.</li><li>Etiqueta <b>agora</b> recebe o dinheiro neste mês. <b>Na fila</b> espera a vez.</li><li>Toque na meta para ver valor, prazo e botões.</li></ol></details>`;
-  P.metas = acc('gmetas', 'Metas maiores (anel, PS5, celular)', brl(planTotal(mo)) + '/mês', `${planoInner()}${S.goals.map(goalRow).join('') || '<div class="mut">Toque em Ajustar para criar o colchão, o anel e o PS5.</div>'}<button class="btn sm ghost" data-a="addgoal">${ic('plus')}Meta</button>${howto}`, true);
+  P.metas = acc('gmetas', 'Minhas metas', brl(S.goals.reduce((t, g) => t + goalM(g, mo), 0)) + '/mês', `${S.goals.some(g => sheetMeta(g, mo) != null) ? '' : planoInner()}${S.goals.map(goalRow).join('') || '<div class="mut">Toque em Ajustar para criar o colchão, o anel e o PS5.</div>'}<button class="btn sm ghost" data-a="addgoal">${ic('plus')}Meta</button>${howto}`, true);
   P.bills = billsCard(mo);
   P.plan = planCard(mo);
   const cats = Object.entries(st.by).sort((a, c) => c[1] - a[1]);
@@ -1126,7 +1129,7 @@ function vMais() {
 }
 function journeyNext() {
   const k = dkey(), out = [], rd = roadLoad();
-  (rd.items || []).filter(x => x.status !== 'Concluído' && x.date <= k).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).forEach(x => out.push({ icon:'book-open', title:x.title, meta:x.date < k ? 'Roadmap · atrasado ' + sd2(x.date) : 'Roadmap · hoje', a:'roaddone', v:x.id, cta:'Concluir' }));
+  (rd.items || []).filter(x => x.status !== 'Concluído' && (FOCO() ? x.date === k : x.date <= k)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).forEach(x => out.push({ icon:'book-open', title:x.title, meta:x.date < k ? 'Roadmap · atrasado ' + sd2(x.date) : 'Roadmap · hoje', a:'roaddone', v:x.id, cta:'Concluir' }));
   (S.reminders || []).filter(r => remVivo(r, k) && r.date <= k).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).forEach(r => out.push({ icon:'bell', title:r.title, meta:r.date < k ? 'Lembrete · atrasado ' + sd2(r.date) : 'Lembrete · hoje' + (r.time ? ' às ' + r.time : ''), a:'remdone', v:r.id, cta:'Concluir' }));
   const dow = new Date().getDay();
   if (dow >= 1 && dow <= 5 && !(S.studyLog[k] && S.studyLog[k].done)) {
@@ -1148,10 +1151,11 @@ function vJornada() {
   const nx = journeyNext(), vw = (S.vida || {})[vwk()] || { s:{} };
   const vals = AREAS.map(a => vw.s[a[0]]).filter(v => v !== undefined), life = vals.length ? r1(vals.reduce((a,n)=>a+n,0)/vals.length) : '—';
   const row = x => `<div class="journey-step"><div class="journey-step-ic">${ic(x.icon)}</div><div class="grow"><b>${esc(x.title)}</b><div class="mut">${esc(x.meta)}</div></div><button class="btn sm ${x.a === 'jgo' ? 'ghost' : ''}" data-a="${x.a}" data-v="${esc(x.v)}">${esc(x.cta)}</button></div>`;
-  let out = (!S.settings.sync.key && !S.xpNotion ? `<div class="banner warn"><span>Seu XP vem do Notion. Coloque a chave do app em Ajustes → Notion e o nível atualiza sozinho.</span><button class="btn sm" data-a="cfg">Abrir Ajustes</button></div>` : '') + rpgCard(false) + (typeof vidaCard === 'function' ? vidaCard() : '') + visaoStrip('vida');
-  out += `<div class="card">${sec('flag','Próximas ações',`<button class="btn sm ghost" data-a="jgo" data-v="rem">Lembretes</button>`)}<div class="mut">O app junta o que vence no Meu Dia com o Roadmap do Notion e mostra primeiro o que precisa da sua atenção.</div>${nx.length ? nx.map(row).join('') : '<div class="banner">'+ic('check')+'<span>Nada urgente agora. Continue a rotina e registre o que fizer.</span></div>'}</div>`;
+  let out = (!S.settings.sync.key && !S.xpNotion ? `<div class="banner warn"><span>Seu XP vem do Notion. Coloque a chave do app em Ajustes → Notion e o nível atualiza sozinho.</span><button class="btn sm" data-a="cfg">Abrir Ajustes</button></div>` : '') + rpgCard(false);
+  out += `<div class="card">${sec('flag','Próximas ações',`<button class="btn sm ghost" data-a="jgo" data-v="rem">Lembretes</button>`)}${nx.length ? nx.map(row).join('') : '<div class="banner">'+ic('check')+'<span>Nada urgente agora. Continue a rotina e registre o que fizer.</span></div>'}</div>`;
   const map = AREAS.map(([id,nm,ico]) => `<button class="journey-area" data-a="jgo" data-v="vida"><span>${ic(ico)}</span><b>${esc(nm)}</b><small>${vw.s[id] === undefined ? 'avaliar' : vw.s[id] + '/10'}</small></button>`).join('');
-  out += `<div class="card">${sec('heart','Mapa da vida',`<button class="btn sm ghost" data-a="jgo" data-v="vida">Abrir</button>`)}<div class="mut">Cada área tem nota semanal, uma ação pequena e XP quando você conclui.</div><div class="journey-map">${map}</div></div>` + rpgParts();
+  out += `<div class="card">${sec('heart','Mapa da vida',`<button class="btn sm ghost" data-a="jgo" data-v="vida">Abrir</button>`)}<div class="journey-map">${map}</div></div>` + visaoStrip('vida') + acc('jarv', 'Árvore da vida', '', typeof vidaCard === 'function' ? vidaCard() : '', false) + acc('jrpg', 'Fases e atributos', '', rpgParts(), false);
+  if (S.settings.gamify) out += `<button class="btn full ghost" data-a="loja">${ic('coin')}Loja · ${coins()} moedas</button>`;
   return out;
 }
 function vReminders() {
@@ -1271,7 +1275,7 @@ function render() { if (rq) return; rq = requestAnimationFrame(() => { rq = 0; r
 function renderNow() {
   chipMem.pos = [...document.querySelectorAll('#view .chips, #top .chips')].map(c => c.scrollLeft);
   const n = new Date(), k = dkey(n), hr = n.getHours();
-  const titles = { hoje: [hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite', `${DF[n.getDay()]}, ${n.getDate()}/${n.getMonth() + 1}`], corpo: ['Corpo', 'Treino 3x por semana, dieta e evolução'], estudos: ['Estudos', dkey() <= '2027-03-07' ? 'COREN · manhã 06h–08h15 · sábado 08h30–12h · noites livres' : 'Pós-prova · base geral, próximos editais e projetos'], desafios: ['Desafios', 'Detox e melhorar'], mais: ['Mais', 'Jornada, dinheiro, semana e ajustes'] };
+  const titles = { hoje: [hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite', `${DF[n.getDay()]}, ${n.getDate()}/${n.getMonth() + 1}`], corpo: ['Corpo', 'Treino 3x por semana, dieta e evolução'], estudos: ['Estudos', dkey() <= '2027-03-07' ? 'Só de manhã. Noites e domingo livres.' : 'Só de manhã. Noites e domingo livres.'], desafios: ['Desafios', 'Detox e melhorar'], mais: ['Mais', 'Jornada, dinheiro, semana e ajustes'] };
   let [h, p] = titles[ui.tab];
   /* migalhas: o título mostra a tela em que você está e o caminho até ela */
   const MN = { jor: 'Jornada', din: 'Dinheiro', prog: 'Semana', eu: 'Eu', hab: 'Missões', cfg: 'Ajustes', vida: 'Mapa da vida', rem: 'Lembretes', loja: 'Loja', rev: 'Revisão', pork: 'Porkinho', exp: 'Quero explorar', laz: 'Tempo livre' };
@@ -1282,7 +1286,7 @@ function renderNow() {
   else if (ui.tab === 'desafios') p = `<nav class="crumbs" aria-label="Você está em">${crumb(['Desafios', 'dt', 'detox'], [ui.dt === 'melhorar' ? 'Melhorar' : 'Detox'])}</nav>`;
   else p = esc(p);
   const onCfg = ui.tab === 'mais' && ['cfg', 'exp', 'laz'].includes(ui.mais), onLoja = ui.tab === 'mais' && ui.mais === 'loja';
-  const nn = notifs().length, hud = `<div class="hud"><button data-a="notif" aria-label="Avisos${nn ? ': ' + nn : ''}">${ic('bell')}${nn ? `<span class="nbadge">${nn}</span>` : ''}</button><button data-a="cfg" class="${onCfg ? 'on' : ''}" aria-label="Ajustes" ${onCfg ? 'aria-current="page"' : ''}>${ic('sliders')}</button>${S.settings.gamify ? `<button data-a="loja" class="${onLoja ? 'on' : ''}" aria-label="Moedas: abrir loja" ${onLoja ? 'aria-current="page"' : ''}>${ic('coin')}<span>${coins()}</span></button>` : ''}<span>${ic('drop')}<span>${L(S.water[k] || 0)}/${L(num(S.settings.waterGoal))} L</span></span></div>`;
+  const calmo = !(ui.tab === 'mais' && ui.mais === 'loja'), nn = notifs().length, hud = `<div class="hud"><button data-a="notif" aria-label="Avisos${nn ? ': ' + nn : ''}">${ic('bell')}${nn ? (calmo ? '<span class="ndot"></span>' : `<span class="nbadge">${nn}</span>`) : ''}</button><button data-a="cfg" class="${onCfg ? 'on' : ''}" aria-label="Ajustes" ${onCfg ? 'aria-current="page"' : ''}>${ic('sliders')}</button>${S.settings.gamify && !calmo ? `<button data-a="loja" class="${onLoja ? 'on' : ''}" aria-label="Moedas: abrir loja" ${onLoja ? 'aria-current="page"' : ''}>${ic('coin')}<span>${coins()}</span></button>` : ''}${calmo ? '' : `<span>${ic('drop')}<span>${L(S.water[k] || 0)}/${L(num(S.settings.waterGoal))} L</span></span>`}</div>`;
   const prev = /github\.io$/.test(location.hostname) ? `<div class="banner warn">${ic('info-box')}<span>Versão web provisória. Treino, rotina e fotos funcionam. Planilha, Notion e avisos voltam no app oficial dia 20/11 (leve um backup para lá).</span></div>` : '';
   $('#top').innerHTML = `${hud}${prev}<h1 class="px">${esc(h)}</h1><div class="subt">${p}</div>`;
   $('#view').innerHTML = { hoje: vHoje, corpo: vCorpo, estudos: vEstudos, desafios: vDesafios, mais: vMais }[ui.tab]();
@@ -1795,6 +1799,7 @@ async function roadFetch(force) {
     const j = await r.json(); ui.road = { at: Date.now(), date: dkey(), items: (j.items || []).slice().sort((x, y) => String(x.date).localeCompare(String(y.date))), err: '' };
     try { localStorage.setItem(ROAD_KEY, JSON.stringify(ui.road)); } catch (e) { }
   } catch (e) { ui.road = Object.assign(roadLoad(), { err: String(e.message || e), at: Date.now(), date: dkey() }); ui.roadBusy = false; return; }
+  if (typeof conFromNotion === 'function') conFromNotion();
   ui.roadBusy = false; if (!document.querySelector('.modal') && !document.activeElement.matches('input,textarea,select')) render();
 }
 function roadCard() {
@@ -1807,12 +1812,12 @@ function roadCard() {
   const dd = d => d.split('-').reverse().slice(0, 2).join('/');
   let b = '';
   if (hoje.length) b += `<div class="grp">Hoje</div>` + hoje.map(x => row(x, '')).join('');
-  if (atr.length) b += `<div class="grp">Para retomar</div>` + atr.slice(-3).map(x => row(x, dd(x.date))).join('') + (atr.length > 3 ? `<div class="mut">+${atr.length - 3} mais no Notion.</div>` : '');
+  if (atr.length && !FOCO()) b += `<div class="grp">Para retomar</div>` + atr.slice(-3).map(x => row(x, dd(x.date))).join('') + (atr.length > 3 ? `<div class="mut">+${atr.length - 3} mais no Notion.</div>` : '');
   if (prox.length) b += `<div class="grp">Próximos dias</div>` + prox.map(x => row(x, dd(x.date))).join('');
   if (!b) b = `<div class="mut">${rd.err ? 'Não consegui ler o Roadmap agora (' + esc(rd.err) + '). Mostrando o que tinha salvo.' : rd.at ? 'Nada marcado no Roadmap para hoje.' : 'Carregando…'}</div>`;
   else if (rd.err) b += `<div class="mut">Sem conexão agora. Mostrando o último que carregou.</div>`;
   const pend = hoje.filter(x => x.status !== 'Concluído').length;
-  return acc('road', 'Estudo do Roadmap', hoje.length ? `${hoje.length - pend}/${hoje.length} hoje` : (atr.length ? `${atr.length} p/ retomar` : ''), `${b}<div class="row"><button class="btn sm ghost" data-a="roadrefresh">${ic('reload')}Atualizar</button></div><div class="mut">Feito marca como Concluído no Notion. Para adiar ou anotar, use o Sistema XP no Claude.</div>`, !!pend);
+  return acc('road', 'Estudo do Roadmap', hoje.length ? `${hoje.length - pend}/${hoje.length} hoje` : (atr.length && !FOCO() ? `${atr.length} p/ retomar` : ''), `${b}<div class="row"><button class="btn sm ghost" data-a="roadrefresh">${ic('reload')}Atualizar</button></div><div class="mut">Feito marca como Concluído no Notion. Para adiar ou anotar, use o Sistema XP no Claude.</div>`, !!pend);
 }
 /* ---- Histórico: aulas feitas (Roadmap Concluído + log de inglês), só leitura ---- */
 const HIST_KEY = 'meudia_hist';
@@ -1884,8 +1889,8 @@ function notifs() {
   Object.values(pdays()).forEach(p => { const it = (planCache(mo) || {}).despesas, row = it && it.find(x => pkey(x.desc) === pkey(p.t)); if (row && (row.pago || !row.valor)) return; const r = rel(billDue({ day: p.day }, mo)); if (r) add(`p:${pkey(p.t)}:${mo}`, 'wallet', `${p.t} ${r}.`, [['Abrir Dinheiro', 'loja_pork', '', '']]); });
   dinNotifs(add, k, mo);
   if (S.settings.sync.key) setTimeout(() => roadFetch(false), 0);
-  (roadLoad().items || []).filter(x => x.status !== 'Concluído' && x.date <= k && !roadOff(x.id)).slice(0,4).forEach(x => add(`road:${x.id}:${x.date}`,'book-open',`${x.title}${x.date<k?' · Roadmap atrasado desde '+sd2(x.date):' · Roadmap de hoje'}.`,[['Concluir','roaddone',x.id,'']]));
-  S.reminders.filter(r=>remVivo(r,k) && r.date<=k).forEach(r=>add(`r:${r.id}:${r.date}`,'bell',`${r.title}${r.date<k?' · atrasado desde '+sd2(r.date):' · hoje'}${r.time?' às '+r.time:''}.`,[['Concluir','remdone',r.id,'']]));
+  (roadLoad().items || []).filter(x => x.status !== 'Concluído' && (FOCO() ? x.date === k : x.date <= k) && !roadOff(x.id)).slice(0,4).forEach(x => add(`road:${x.id}:${x.date}`,'book-open',`${x.title}${x.date<k?' · Roadmap atrasado desde '+sd2(x.date):' · Roadmap de hoje'}.`,[['Concluir','roaddone',x.id,'']]));
+  S.reminders.filter(r=>remVivo(r,k) && r.date<=k).forEach(r=>add(`r:${r.id}:${r.date}`,'bell',`${r.title}${r.date<k?' · de '+sd2(r.date):' · hoje'}${r.time?' às '+r.time:''}.`,[['Concluir','remdone',r.id,'']]));
   const last = S.tx.map(x => x.date).sort().pop();
   if (S.tx.length && last && (new Date(k + 'T12:00') - new Date(last + 'T12:00')) / 864e5 >= 3) add(`t:${k}`, 'wallet', 'Faz uns dias sem lançar gastos no Porkinho.', [['Lançar', 'addtx', '', '']]);
   if (S.settings.icsHash !== icsSig()) add(`i:${k}`, 'clock', S.settings.icsHash ? 'Seus lembretes mudaram. Atualize no Calendário.' : 'Ative os avisos no iPhone (missões, contas, cachorros).', [[S.settings.icsHash ? 'Atualizar' : 'Ativar', 'ics', '', '']]);
@@ -1934,7 +1939,6 @@ document.addEventListener('change', e => { const el = e.target.closest('[data-c]
 document.addEventListener('toggle', e => { const d = e.target; if (d.tagName === 'DETAILS' && d.dataset.w) ui.open[d.dataset.w] = d.open; }, true);
 
 dinInit(); euInit(); arvoreInit(); vidaInit(); lvInit(); dietInit(); healthDietInit(); healthActionsInit(); guard27ActionsInit(); trInit(); visaoInit(); load(); healthRoutineInit(); guard27Init(); concursoInit(); applyTheme(); save(); render();
-if (notifs().some(n => n.id.startsWith('g:')) && S.settings.notifSeen !== dkey()) { S.settings.notifSeen = dkey(); save(); notifOpen(); }
 setInterval(() => {
   const s = S.session, t = $('#restTxt'), el = $('#elap');
   if (s && el) { const m = Math.floor((Date.now() - s.start) / 1000); el.textContent = `${Math.floor(m / 60)}:${pad(m % 60)}`; }
@@ -1952,6 +1956,10 @@ if ('serviceWorker' in navigator) { /* v91: versão nova entra sozinha (ao volta
   let rl = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (rl) { rl = false; location.reload(); } });
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) planFlush(); });
+/* a planilha do mês se atualiza sozinha ao abrir ou voltar (no máximo a cada 6 h) */
+function planAuto() { const mo = dkey().slice(0, 7), c = planCache(mo); if (S.settings.sync.key && (!c || c.err || Date.now() - (c.at || 0) > 6 * 36e5)) planLoad(mo, true); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) planAuto(); });
+setTimeout(planAuto, 1500);
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.settings.sync.on && S.settings.sync.key) doSync(true); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.querySelector('.modal') && !document.activeElement.matches('input,textarea,select')) render(); });
 
@@ -2227,11 +2235,9 @@ function healthHomeCard(k, expanded=false) {
  const train=new Set([...(S.workouts||[]).filter(x=>x.date>=weekStart&&x.date<=weekEnd).map(x=>x.date),...((S.tr||{}).hist||[]).filter(x=>x.completed&&x.date>=weekStart&&x.date<=weekEnd).map(x=>x.date)]).size;
  const check=h.sleep||h.energy||h.hunger||h.anxiety;
  const link=(v,l)=>'<button class="btn sm ghost" data-a="healthgo" data-v="'+v+'">'+l+'</button>';
- let out='<div class="card"><div class="row sp"><h3 class="px">'+ic('heart')+'<span>Saúde · hoje</span></h3><span class="mut">'+(dow===1?'Dia de pesagem':'Rotina sustentável')+'</span></div><div class="grid3"><div><b>'+train+'/3</b><small>treinos nesta semana</small></div><div><b>'+meals.size+'</b><small>refeições registradas</small></div><div><b>'+L(S.water[k]||0)+' L</b><small>água registrada</small></div></div>';
- out+='<div class="mut">'+([1,3,5].includes(dow)?'Corpo inteiro + esteira leve, conforme disposição.':'Recuperação ou caminhada leve de 15–20 min.')+' · Sono: 22h.</div><div class="row wrap">'+link('treino','Treino')+link('dieta','Alimentação e compras')+link('metas','Peso, cintura e fotos')+'</div>';
- out+='<button class="btn full ghost" data-a="healthcheck">'+(check?'Editar check-in de bem-estar':'Check-in de bem-estar')+'</button><div class="mut">Sem punições por peso ou calorias. Refeições regulares, descanso e acompanhamento profissional.</div></div>';
- if(expanded){out+='<div class="card"><h3>Evolução</h3><div class="grid3"><div><b>'+(current?r1(num(current.kg)):'—')+'</b><small>último peso (kg)</small></div><div><b>'+(target?r1(target):'—')+'</b><small>meta opcional (kg)</small></div><div><b>'+(h.sleep?esc(h.sleep)+' h':'—')+'</b><small>sono registrado</small></div></div><div class="row wrap"><button class="btn sm" data-a="addweight">Pesar</button><button class="btn sm ghost" data-a="trmeasure">Medir cintura</button>'+link('metas','Ver fotos e metas')+'</div><div class="mut">Pesagem às segundas, antes do café. Cintura a cada 15 dias, fotos opcionais mensais.</div></div>';
- out+='<div class="card"><h3>Compras e preparo</h3><div class="mut">Compre apenas o necessário, prepare porções antecipadamente e aproveite os alimentos disponíveis em casa.</div>'+link('dieta','Abrir lista e refeições')+'</div>';}
+ let out='<div class="card"><div class="row sp"><h3 class="px">'+ic('heart')+'<span>Saúde · hoje</span></h3><span class="mut">'+(dow===1?'Dia de pesagem':'')+'</span></div>'+(train?'<div class="mut">'+train+' de 3 treinos nesta semana.</div>':'');
+ out+='<div class="mut">'+([1,3,5].includes(dow)?'Corpo inteiro + esteira leve, conforme disposição':'Recuperação ou caminhada leve de 15–20 min')+' · Dormir às 21h30.</div><div class="row wrap">'+link('treino','Treino')+link('dieta','Alimentação e compras')+link('metas','Peso, cintura e fotos')+'</div>';
+ out+='<button class="btn full ghost" data-a="healthcheck">'+(check?'Editar check-in de bem-estar':'Check-in de bem-estar')+'</button></div>';
  return out;
 }
 function healthActionsInit(){

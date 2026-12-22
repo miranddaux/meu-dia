@@ -88,7 +88,7 @@ const VIDA = [
   { id: 'cod', nome: 'CÓDIGO', cor: '#b39dff', pos: [70, 56], et: ['HTML/CSS (Udemy) e Python rank D', 'JavaScript e Git (rank B)', 'React (rank A)'] },
   { id: 'ui', nome: 'UI', cor: '#ff8fa3', pos: [22, 66], et: ['UI Boost: certificado', 'Design system em código', 'Craft de referência no portfólio'] },
   { id: 'en', nome: 'INGLÊS', cor: '#ff6b57', pos: [118, 66], et: ['Inglês 2x por semana', 'Entrevista curta (jun/2027)', 'Entrevista completa (dez/2027)'] },
-  { id: 'com', nome: 'COMUNICAÇÃO', cor: '#ffa94d', pos: [26, 98], et: ['Vender a ideia ao Vini', 'Defesa gravada de 1 case (13/02)', 'Case com métricas apresentado (jul/2027)'] }
+  { id: 'com', nome: 'COMUNICAÇÃO', cor: '#ffa94d', pos: [26, 98], et: ['Vender a ideia ao Vini', 'Defesa oral de 1 case (22/05)', 'Case com métricas apresentado (jul/2027)'] }
 ];
 const vidaN = id => Math.min(3, Math.max(0, num((S.vidaAt || {})[id])));
 function vidaSvg() {
@@ -130,8 +130,9 @@ function vidaSvg() {
 const VIDA_PROJ = [
   ['2026-12-20', 'Portfólio XP v1 fechado'],
   ['2027-01-11', 'COREN: último dia de inscrição'],
-  ['2027-01-25', 'Portfólio: 2º case (Navaja)'],
   ['2027-03-07', 'Prova do COREN'],
+  ['2027-03-31', 'Portfólio: 2º case (Navaja)'],
+  ['2027-04-17', 'Python: prova de rank D'],
   ['2027-06-12', 'PIM 2027.1: Study Guild'],
   ['2027-06-30', 'Balanço de junho: faculdade'],
   ['2027-12-11', 'PIM 2027.2: ARENA']
@@ -167,7 +168,7 @@ ${agora}
 ${vidaSvg()}
 ${arvLegenda('feita', 'etapa de agora', 'próxima')}
 <div class="mut">As raízes são a base que nunca se corta: sono, treino, fé e Nayara.</div>
-<details class="vg-box" open><summary>Etapas de cada galho</summary>${galhos}${S.vidaAt && S.vidaLast ? '<div class="row"><button class="btn sm ghost" data-a="vidaback">Desfazer a última</button></div>' : ''}</details>
+<details class="vg-box"><summary>Etapas de cada galho</summary>${galhos}${S.vidaAt && S.vidaLast ? '<div class="row"><button class="btn sm ghost" data-a="vidaback">Desfazer a última</button></div>' : ''}</details>
 <details><summary>Todas as entregas e prazos</summary>${VIDA_PROJ.map(([d, n]) => `<div class="arv-li ${d < dkey() ? 'ok' : ''}"><span class="grow">${esc(n)}</span><span class="mut">${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(2, 4)}</span></div>`).join('')}</details></div>`;
 }
 Object.assign(globalThis, { vidaInit() {

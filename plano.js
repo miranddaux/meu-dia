@@ -7,15 +7,21 @@ const PLANO_MESES = [
     ['2026-12-20','Kit de apostilas gerais e COREN: conferir impressão e biblioteca no Notion','gate']] },
   { m:'2027-01', nome:'Janeiro 2027', nivel:1, h:'~11h30', foco:'Operação COREN desde 04/01. Manhãs: Português, Matemática, legislação, administração, atendimento, licitações, informática e Office/IA. Inglês terça e sexta; sábado prática ou simulado. Pausar cursos e projetos.', ev:[
     ['2027-01-04','COREN · inscrição (cargo 200) · conferir comprovante','gate'],
+    ['2027-01-04','CETESB · decidir se faz (inscrição até 11/01)','aula'],
     ['2027-01-09','COREN · Simulado 1: 40 itens + discursiva','simulado'],
     ['2027-01-11','COREN · último dia previsto de inscrição','gate'],
     ['2027-01-12','COREN · último dia previsto de pagamento','gate'],
-    ['2027-01-30','COREN · Simulado 2: 40 itens + discursiva','simulado']] },
+    ['2027-01-30','COREN · prova real CRBio-1 (40 itens) + discursiva','simulado']] },
   { m:'2027-02', nome:'Fevereiro 2027', nivel:2, h:'~11h30', foco:'COREN: módulos 5–8, específicos e revisão de erros. Matemática com reforço na segunda e quinta. Sábados: questões, caso e correção.', ev:[
     ['2027-02-01','Verificar edital Univesp, sem alterar a prioridade COREN','gate'],
     ['2027-02-03','COREN · conferir confirmação de inscrição','gate'],
-    ['2027-02-20','COREN · Simulado 3: 40 itens + discursiva','simulado']] },
-  { m:'2027-03', nome:'Março 2027', nivel:2, h:'~11h30 até prova', foco:'01–06/03: revisão, questões e logística; 07/03: COREN; desde 08/03: retomar gradualmente base geral, tecnologia e 1 PIM por semestre.', ev:[
+    ['2027-02-04','Receita Federal · último dia de inscrição','aula'],
+    ['2027-02-08','TRT-MT · decidir se faz (inscrição até 12/02)','gate'],
+    ['2027-02-15','Matemática · Lista A, meta 14/20','aula'],
+    ['2027-02-20','COREN · prova real CRO-SP (40 itens) + discursiva','simulado'],
+    ['2027-02-22','Matemática · Lista B, meta 14/20','aula'],
+    ['2027-02-27','COREN · prova real Coren-AC (30 itens) + discursiva','simulado']] },
+  { m:'2027-03', nome:'Março 2027', nivel:2, h:'~11h30 até prova', foco:'01–06/03: revisão, questões e logística; 07/03: COREN; desde 08/03: concurso, Python, Front-end e UI/UX, só de manhã.', ev:[
     ['2027-03-02','COREN · conferir local e horário da prova','gate'],
     ['2027-03-06','COREN · revisão curta até 10h, sem matéria nova','gate'],
     ['2027-03-07','COREN · prova oficial (conferir cartão individual)','prova'],
@@ -23,7 +29,8 @@ const PLANO_MESES = [
     ['2027-03-31','Balanço dos estudos, próximos concursos e projetos','gate']] },
   { m:'2027-04', nome:'Abril 2027', nivel:2, h:'adaptável', foco:'Retomar base geral de concursos + Python/Front-end e PIM. Projetos passam a ter espaço depois da prova, sem empilhar cursos.', ev:[
     ['2027-04-03','PIM 2027.1 · Study Guild: escopo e Figma','pim'],
-    ['2027-04-10','Python · exercícios e revisão prática','aula']] },
+    ['2027-04-10','Python · Hero Quiz','aula'],
+    ['2027-04-17','Python · prova de rank D','gate']] },
   { m:'2027-05', nome:'Maio 2027', nivel:2, h:'adaptável', foco:'Português, Matemática e matérias do próximo edital; PIM em desenvolvimento. Acompanhar ENEM/Univesp quando publicarem editais.', ev:[] },
   { m:'2027-06', nome:'Junho 2027', nivel:2, h:'adaptável', foco:'Entregar PIM e revisar progresso dos concursos. Decidir faculdade conforme orçamento, reconhecimento e editais.', ev:[
     ['2027-06-12','PIM 2027.1 · Study Guild: entrega planejada','pim'],
@@ -47,16 +54,16 @@ const PLANO_ANOS = [
   ['2032+ · Topo','R$ 20 mil ou mais: auditoria, controle, legislativo, TI ou perícia.'],
   ['Mercado privado','Continua aberto: portfólio e até 2 boas candidaturas por semana. Front-end, Python e PIM servem aos dois caminhos.']
 ];
-const PLANO_TETO = 'Decisão de 20/12/2026: COREN-SP em prioridade absoluta até 07/03/2027; duas manhãs de estudo por dia útil, sábado até 12h, noites livres e domingo com Nayara. Após a prova, retomar graduação, código, projetos e a escadinha de concursos sem empilhar.';
+const PLANO_TETO = 'Decisão de 22/12/2026: COREN-SP em prioridade absoluta até 07/03/2027; duas manhãs de estudo por dia útil, sábado até 12h, noites livres e domingo com Nayara. Após a prova, retomar graduação, código, projetos e a escadinha de concursos sem empilhar.';
 const PLANO_SEMANA = [
   ['Seg','06h Português geral · 07h15 Matemática (apostila original e suplemento) · 17h treino'],
-  ['Ter','06h Inglês com Cláudio (a confirmar) · 07h15 Administração e ética'],
+  ['Ter','06h Inglês com o Claude · 07h15 Administração e ética'],
   ['Qua','06h Legislação Cofen/Coren · 07h15 Atendimento, LAI, LGPD e arquivos · 17h treino'],
   ['Qui','06h Licitações e materiais · 07h15 Matemática (30 min) + Português/erros (30 min)'],
-  ['Sex','06h Inglês com Cláudio (a confirmar) · 07h15 Office/IA (30 min) + Informática (30 min) · 17h treino'],
-  ['Sáb','08h30–12h questões + caso + correção; simulados 09/01, 30/01 e 20/02; em 06/03 revisão curta até 10h'],
+  ['Sex','06h Inglês com o Claude · 07h15 Office/IA (45 min) + Informática (15 min) · 17h treino'],
+  ['Sáb','08h30–12h prática ou prova real (30/01, 20/02 e 27/02) + caso + correção; em 06/03 revisão curta até 10h'],
   ['Dom','Livre com a Nayara, exceto prova oficial em 07/03'],
-  ['Pós-prova','Desde 08/03: retomar base geral, Python, Front-end, faculdade/PIM e próximos editais, sem sobrecarga']
+  ['Pós-prova','Desde 08/03: Seg Matemática e Python · Ter Inglês e Português · Qua Front-end e UI/UX · Qui Direito e Python · Sex Inglês e Informática · Sáb questões e projeto']
 ];
 const PLANO_MODULOS = Array.from({length:9},(_,i)=>({inicio:new Date(2027,0,4+7*i),nome:'Módulo '+(i+1),paginas:(4+2*i)+'–'+(5+2*i)}));
 const PLANO_NIVEIS = ['Aprendiz', 'Escudeiro', 'Cavaleiro', 'Veterano', 'Mestre'];
@@ -131,6 +138,15 @@ function planoAjusteV6() {
   S.flags=S.flags||{};
   if(S.flags.planoCoren2012)return;
   S.flags.planoCoren2012=1;
+  S.reminders=(S.reminders||[]).filter(r=>!(String(r.id||'').startsWith('plano-')&&!r.done));
+  S.flags.planoNov26=0;
+  planoSeed();
+}
+/* v102: datas de 22/12 (provas reais, CETESB, TRT-MT, Python). Troca só avisos automáticos pendentes. */
+function planoAjusteV7() {
+  S.flags=S.flags||{};
+  if(S.flags.planoVigente2212)return;
+  S.flags.planoVigente2212=1;
   S.reminders=(S.reminders||[]).filter(r=>!(String(r.id||'').startsWith('plano-')&&!r.done));
   S.flags.planoNov26=0;
   planoSeed();
