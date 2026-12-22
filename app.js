@@ -1,7 +1,7 @@
 'use strict';
 /* Meu Dia v3 — app pessoal (PWA). Dados ficam só neste aparelho (localStorage; fotos em IndexedDB). */
 const $ = (s, r = document) => r.querySelector(s);
-const APP_V = 'v103';
+const APP_V = 'v104';
 const WEB_PREVIEW = /github\.io$/.test(location.hostname);
 if (WEB_PREVIEW) { const f0 = window.fetch.bind(window); window.fetch = (u, o) => /\.netlify\/functions|netlify\.app/.test(String(u && u.url || u)) ? Promise.reject(new Error('Na versão web, Notion e planilha ficam desligados.')) : f0(u, o); }
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -735,14 +735,14 @@ function vFoco() {
   const blocks = FW.map(([w, nm]) => { const l = items.filter(x => x.w === w); if (!l.length && !ed) return ''; return `<div class="card fper ${w === cur ? 'now' : ''}"><div class="row sp"><h3 class="px">${nm}</h3>${w === cur ? '<span class="mut">agora</span>' : ''}</div>${l.map(tile).join('') || '<div class="mut">Nada aqui.</div>'}${ed ? `<button class="btn sm ghost" data-a="focoadd" data-v="${w}">${ic('plus')}Adicionar em ${nm}</button>` : ''}</div>`; }).join('');
   if (ed) return blocks + `<div class="row"><button class="btn full" data-a="focoed">Pronto</button></div>`;
   const hard = !!S.hardDay[k], care = cuidarCard(k, true);
-  const mais = `<details class="maisbox" data-w="maishoje" ${ui.open.maishoje ? 'open' : ''}><summary>Mais opções</summary>${prios}${care}<div class="row wrap"><button class="chip" data-a="remadd">${ic('bell')}Novo lembrete</button><button class="chip" data-a="focoed">Editar o dia</button><button class="chip" data-a="hv" data-v="semana">Ver semana</button><button class="chip" data-a="focooff">Modo completo</button></div></details>`;
+  const mais = `<details class="maisbox" data-w="maishoje" ${ui.open.maishoje ? 'open' : ''}><summary>Mais opções</summary>${prios}${care}<div class="row wrap"><button class="chip" data-a="remadd">${ic('bell')}Novo lembrete</button><button class="chip" data-a="focoed">Editar o dia</button></div></details>`;
   if (hard) return `<div class="banner">${ic('shield')}<span>Hoje vale o mínimo. Beba água e cuide de você. O resto fica para outro dia, sem dívida.</span></div>` + waterLine(k) + mais;
   return diaCard(k, focoItems()) + waterLine(k) + mais;
 }
 function vHoje() {
-  const seg = ui.hv !== 'semana' && FOCO() ? '' : homeModeNav() + (ui.hv === 'semana' ? '' : diaCard(dkey(), []));
+  const seg = homeModeNav() + (ui.hv === 'semana' || FOCO() ? '' : diaCard(dkey(), []));
   if (ui.hv === 'semana') return seg + vAgenda();
-  if (FOCO()) return vFoco();
+  if (FOCO()) return seg + vFoco();
   { const fer = feriado(); if (fer) return seg + ferBanner(fer); }
   const n = new Date(), k = dkey(n), dow = n.getDay(), hard = !!S.hardDay[k], mins = n.getHours() * 60 + n.getMinutes();
   const bl = sched(dow), cur = bl.find(x => tm(x.s) <= mins && mins < tm(x.e)), nxt = bl.find(x => tm(x.s) > mins);
@@ -781,7 +781,7 @@ function vHoje() {
 /* ---------- Agenda (Hoje, Semana) ---------- */
 function vAgenda() {
   const d = ui.ad ?? new Date().getDay(), today = new Date(), mins = today.getHours() * 60 + today.getMinutes();
-  let out = `<div class="chips">${[1, 2, 3, 4, 5, 6, 0].map(i => `<button class="chip ${i === d ? 'on' : ''}" data-a="aday" data-v="${i}">${DN[i]}</button>`).join('')}</div>`;
+  let out = `<div class="chips seg dias">${[1, 2, 3, 4, 5, 6, 0].map(i => `<button class="chip ${i === d ? 'on' : ''}" data-a="aday" data-v="${i}" aria-pressed="${i === d}">${DN[i]}</button>`).join('')}</div>`;
   out += `<div class="card">${sec('calendar-week', DF[d], `<button class="btn sm" data-a="addblk" data-v="${d}">${ic('plus')}Bloco</button>`)}<div class="mut">Fixo, flexível ou livre. Toque no bloco para reagendar ou editar. Nada vira dívida.${S.settings.college ? ' Modo faculdade ligado.' : ''}</div>`;
   out += sched(d).map(x => { if (x.virt) return `<div class="blk now"><div class="tm">dia todo</div><div class="t">${esc(x.t)}</div><span class="badge livre">${ic(TLI.livre)}${TL.livre}</span></div>`; const now = d === today.getDay() && tm(x.s) <= mins && mins < tm(x.e); return `<div class="blk ${now ? 'now' : ''}" data-a="editblk" data-v="${x.id}" data-w="${d}" role="button" tabindex="0"><div class="tm">${x.s}–${x.e}</div><div class="t">${esc(bt(x, d))}${x.opt ? ' <span class="mut">(opcional)</span>' : ''}</div><span class="badge ${x.type}">${ic(TLI[x.type])}${TL[x.type]}</span></div>`; }).join('');
   out += `</div><div class="card"><h3 class="px">Consultas</h3><div class="mut">Para consulta, adicione um bloco fixo no dia e reduza um bloco opcional.</div></div>`;
@@ -821,7 +821,7 @@ function vPlano() {
   const today = new Date().getDay(), d = ui.sd ?? today, st = S.study[d] || { theme: '', track: '', link: '', next: '', night: '' }, k = dkey(), sl = S.studyLog[k] || {};
   const isWk = d >= 1 && d <= 5, hasNight = d >= 1 && d <= 4;
   let out = planoFoco();
-  out += `<div class="chips">${[1, 2, 3, 4, 5, 6, 0].map(i => `<button class="chip ${i === d ? 'on' : ''}" data-a="sday" data-v="${i}" aria-pressed="${i === d}">${DN[i]}${i === today ? ' •' : ''}</button>`).join('')}</div>`;
+  out += `<div class="chips seg dias">${[1, 2, 3, 4, 5, 6, 0].map(i => `<button class="chip ${i === d ? 'on' : ''}" data-a="sday" data-v="${i}" aria-pressed="${i === d}">${DN[i]}${i === today ? ' •' : ''}</button>`).join('')}</div>`;
   out += `<div class="card"><h3 class="px">${DF[d]}${d === today ? ' · hoje' : ''}</h3>`;
   if (isWk) out += `<div class="grp">Manhã · 06h às 07h</div>`;
   else if (d === 6) out += `<div class="grp">Sábado · janela das 09h às 12h</div>`;
@@ -860,7 +860,7 @@ function lastSet(name) {
 function vCorpo() {
   let out = '';
   const trOn = S.tr && S.tr.cur;
-  if (!S.session && !trOn) out += `<div class="chips">${[['saude','heart','Resumo'], ['treino', 'human-run', 'Treino'], ['dieta', 'coffee', 'Dieta'], ['metas', 'scale', 'Evolução']].map(([i, c, l]) => `<button class="chip ${ui.corpo === i ? 'on' : ''}" data-a="ctab" data-v="${i}">${ic(c)}${l}</button>`).join('')}</div>`;
+  if (!S.session && !trOn) out += `<div class="chips seg">${[['saude','heart','Resumo'], ['treino', 'human-run', 'Treino'], ['dieta', 'coffee', 'Dieta'], ['metas', 'scale', 'Evolução']].map(([i, c, l]) => `<button class="chip ${ui.corpo === i ? 'on' : ''}" data-a="ctab" data-v="${i}">${ic(c)}${l}</button>`).join('')}</div>`;
   if (ui.flash) { out += `<div class="banner">${ic('info-box')}<span>${esc(ui.flash)}</span></div>`; ui.flash = ''; }
   if (S.session) return out + vSessao();
   if (trOn) return out + vTreino();
@@ -1030,7 +1030,7 @@ const JT = { nay: 'Com a Nayara', casa: 'Em casa', fam: 'Família', eu: 'Eu melh
 const SUG = ['Caminhar 20 minutos', 'Ler 10 páginas', 'Sem refrigerante', 'Elogiar a Nayara uma vez', 'Alongar 10 minutos', 'Dormir antes das 23h', 'Escrever 3 coisas boas do dia', 'Meditar ou orar 5 minutos extras', 'Ligar para alguém da família'];
 function vDesafios() {
   if (ui.dt === 'juntos') ui.dt = 'detox';
-  let out = `<div class="chips">${[['detox', 'shield', 'Detox'], ['melhorar', 'trending-up', 'Melhorar']].map(([i, c, l]) => `<button class="chip ${ui.dt === i ? 'on' : ''}" data-a="dt" data-v="${i}">${ic(c)}${l}</button>`).join('')}</div>`;
+  let out = `<div class="chips seg">${[['detox', 'shield', 'Detox'], ['melhorar', 'trending-up', 'Melhorar']].map(([i, c, l]) => `<button class="chip ${ui.dt === i ? 'on' : ''}" data-a="dt" data-v="${i}">${ic(c)}${l}</button>`).join('')}</div>`;
   const k = dkey();
   if (ui.dt === 'juntos') {
     const key = ui.ju, list = [...IDEAS[key], ...(S.ideas.mine || []).filter(x => x.w === key).map(x => x.t)], idea = list[ui.ix % list.length];
@@ -1120,11 +1120,11 @@ const granaParts = () => granaAll(true);
 
 /* ---------- Mais ---------- */
 function vMais() {
-  const tabs = [['jor', 'trending-up', 'Jornada'], ['din', 'coin', 'Dinheiro'], ['prog', 'chart-bar', 'Semana'], ['eu', 'mood-happy', 'Eu'], ['hab', 'checklist', 'Missões'], ['cfg', 'sliders', 'Ajustes']];
+  const tabs = [['jor', 'trending-up', 'Jornada'], ['din', 'coin', 'Dinheiro'], ['prog', 'chart-bar', 'Semana'], ['eu', 'mood-happy', 'Eu'], ['hab', 'checklist', 'Missões']];
   const PARENT = { vida: ['jor', 'Jornada'], rem: ['jor', 'Jornada'], loja: ['jor', 'Jornada'], rev: ['prog', 'Semana'], pork: ['din', 'Dinheiro'], exp: ['cfg', 'Ajustes'], laz: ['cfg', 'Ajustes'] };
-  if (!tabs.find(t => t[0] === ui.mais) && !PARENT[ui.mais]) ui.mais = 'jor';
+  if (!tabs.find(t => t[0] === ui.mais) && !PARENT[ui.mais] && ui.mais !== 'cfg') ui.mais = 'jor';
   const par = PARENT[ui.mais], cur = par ? par[0] : ui.mais;
-  const out = `<div class="chips">${tabs.map(([i, c, l]) => `<button class="chip ${cur === i ? 'on' : ''}" data-a="mtab" data-v="${i}">${ic(c)}${l}</button>`).join('')}</div>` + (par ? `<button class="btn sm ghost" data-a="mtab" data-v="${par[0]}">${ic('chevron-left')}Voltar para ${par[1]}</button>` : '');
+  const out = ['cfg', 'exp', 'laz'].includes(ui.mais) ? (par ? `<button class="btn sm ghost" data-a="mtab" data-v="cfg">${ic('chevron-left')}Voltar para Ajustes</button>` : '') : `<div class="chips seg rola">${tabs.map(([i, c, l]) => `<button class="chip ${cur === i ? 'on' : ''}" data-a="mtab" data-v="${i}">${ic(c)}${l}</button>`).join('')}</div>` + (par ? `<button class="btn sm ghost" data-a="mtab" data-v="${par[0]}">${ic('chevron-left')}Voltar para ${par[1]}</button>` : '');
   return out + ({ jor: vJornada, din: vDinheiro, eu: vEu, vida: vVida, prog: vProg, loja: vLoja, pork: vGrana, rem: vReminders, hab: vHab, exp: vExp, laz: vLaz, rev: vRev, cfg: vCfg }[ui.mais])();
 }
 function journeyNext() {
@@ -1207,7 +1207,7 @@ function weekSummary(ws) {
   const txt = `Sistema XP · resumo da semana ${short(ws)} a ${short(addD(ws, 6))}\nMissões: ${pw === null ? '—' : pw + '%'} · Estudos: ${sd}/${sdMax || 5} · Treinos: ${wk} · Água na meta: ${wd} dias\nLições: ${les} · Roadmap concluído: ${rdn} · Dias difíceis: ${hardN}\nPeso: ${dw === null ? '—' : (dw > 0 ? '+' : '') + r1(dw) + ' kg'}\nO que foi bem: ${wins.join('; ') || '—'}\nAjuste sugerido: ${adj[0]}`;
   return { wins, adj, txt, pom, les, rdn, hardN, dw };
 }
-const pvSeg = () => `<div class="chips">${[['sem', 'Semana'], ['mes', 'Mês']].map(([i, l]) => `<button class="chip ${(ui.pv || 'sem') === i ? 'on' : ''}" data-a="pv" data-v="${i}">${l}</button>`).join('')}</div>`;
+const pvSeg = () => `<div class="chips seg">${[['sem', 'Semana'], ['mes', 'Mês']].map(([i, l]) => `<button class="chip ${(ui.pv || 'sem') === i ? 'on' : ''}" data-a="pv" data-v="${i}">${l}</button>`).join('')}</div>`;
 function vProg() { return pvSeg() + ((ui.pv || 'sem') === 'mes' ? vMes() : vProgSem() + acc('prev', `${ic('note')}<span>Revisão da semana (20 min)</span>`, (S.reviews[dkey(wkStart())] || {}).ok ? 'feita' : '', `<button class="btn ghost full" data-a="mtab" data-v="rev">${ic('edit')}Abrir revisão</button>`, false)); }
 function vProgSem() {
   const ws = wkStart(addD(new Date(), 7 * ui.wo)), days = [...Array(7)].map((_, i) => addD(ws, i)), today = dkey();
@@ -1254,14 +1254,15 @@ function vRev() {
 }
 function vCfg() {
   const s = S.settings, cloud = s.sync.key ? (s.cloudLast ? 'Na nuvem (Notion): ' + new Date(s.cloudLast).toLocaleString('pt-BR') + '. Atualiza sozinho.' : 'Ainda não foi para a nuvem.') : 'Sem nuvem: coloque a chave do app em Notion, acima.';
-  return `<div class="card">${sec('sun', 'Aparência')}<div class="chips">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']].map(([v, l]) => `<button class="chip ${(s.theme || 'auto') === v ? 'on' : ''}" data-a="theme" data-v="${v}">${l}</button>`).join('')}</div></div>
-<div class="card">${sec('clock', 'Rotina')}<div class="row sp"><span>Modo faculdade (aulas seg a sex, 19h–22h)</span><button class="chip ${s.college ? 'on' : ''}" data-a="college" aria-pressed="${!!s.college}">${s.college ? 'Ligado' : 'Desligado'}</button></div><div class="mut">Troca a agenda de seg a sex: treino mais curto, jantar rápido e sono até 22h45.</div></div>
-${FOCO() ? `<div class="card"><h2 class="px">Home simples</h2><div class="mut">Ligada: Home com Prioridades e 3 blocos, sem contagem. Avisos só de contas, metas e lembretes que você marcou.</div><button class="btn sm ghost" data-a="focooff">Voltar ao modo completo</button></div>${pushCard()}` : `<div class="card"><h2 class="px">Home simples</h2><button class="btn sm" data-a="focoon">Ligar Home simples</button></div>${pushCard()}`}
-${acc('cfgcal', `${ic('calendar')}<span>Avisos pelo Calendário e cachorros</span>`, '', `<div class="mut">Alternativa aos avisos do app: baixe e toque em Adicionar tudo no Calendário do iPhone.</div><button class="btn ghost full" data-a="ics">${ic('download')}Baixar avisos (Calendário)</button><div class="grp">Cuidados dos cachorros</div>${(S.pet || []).map(p => `<div class="item"><div class="t">${esc(p.title)}<div class="mut">A cada ${p.every} dias${p.last ? ' · último ' + sd2(p.last) : ''}</div></div>${ib('edit', 'Editar ' + p.title, 'editpet', p.id)}</div>`).join('')}<button class="btn sm ghost" data-a="addpet">${ic('plus')}Cuidado</button>`, false)}
-<div class="card">${sec('sync', 'Notion')}<div class="row sp"><span>Enviar o dia sozinho</span><button class="chip ${s.sync.on ? 'on' : ''}" data-a="synctog" aria-pressed="${!!s.sync.on}">${s.sync.on ? 'Ligado' : 'Desligado'}</button></div><label>Chave do app</label><input data-c="synckey" type="password" autocomplete="off" value="${esc(s.sync.key)}" placeholder="a mesma do Netlify (APP_KEY)"><button class="btn ghost full" data-a="syncnow">${ic('upload')}Enviar hoje agora</button><div class="mut">${s.sync.last ? 'Último envio: ' + new Date(s.sync.last).toLocaleString('pt-BR') : 'Ainda não enviou.'}</div><label>Link do seu Notion</label><input data-c="notion" type="url" value="${esc(s.notion || '')}" placeholder="https://notion.so/…">${s.notion ? `<a href="${esc(s.notion)}" target="_blank" rel="noopener">${ic('external-link')}Abrir Notion</a>` : ''}</div>
-<div class="card">${sec('save', 'Backup')}<div class="mut">${cloud}${s.lastBackup ? ' Último arquivo: ' + s.lastBackup.split('-').reverse().join('/') + '.' : ''} As fotos não entram no backup.</div>${s.sync.key ? `<div class="row"><button class="btn ghost sm grow" data-a="cbk">${ic('upload')}Nuvem agora</button><button class="btn ghost sm grow" data-a="crest">${ic('download')}Trazer da nuvem</button></div>` : ''}<button class="btn full" data-a="export">${ic('download')}Exportar backup (arquivo)</button><label>Restaurar de arquivo</label><input type="file" accept=".json,application/json" data-c="restore"></div>
-${acc('cfgadv', `${ic('sliders')}<span>Avançado</span>`, APP_V, `<div class="row sp"><span>Moedas e Loja</span><button class="chip ${s.gamify ? 'on' : ''}" data-a="gam" aria-pressed="${!!s.gamify}">${s.gamify ? 'Ligadas' : 'Desligadas'}</button></div>
-<div class="grp">Listas</div><div class="row wrap"><button class="btn sm ghost" data-a="mtab" data-v="exp">${ic('lightbulb-on')}Quero explorar</button><button class="btn sm ghost" data-a="mtab" data-v="laz">${ic('cloud-sun')}Ideias de tempo livre</button></div>
+  const sw = (act, on, label, hint) => `<div class="set"><div class="grow"><b>${label}</b>${hint ? `<div class="mut">${hint}</div>` : ''}</div><button class="sw" role="switch" aria-checked="${!!on}" aria-label="${label}" data-a="${act}"><i></i></button></div>`;
+  const grupo = t => `<h2 class="set-h">${t}</h2>`;
+  return `${grupo('Geral')}<div class="card"><div class="chips seg" role="group" aria-label="Aparência">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']].map(([v, l]) => `<button class="chip ${(s.theme || 'auto') === v ? 'on' : ''}" data-a="theme" data-v="${v}" aria-pressed="${(s.theme || 'auto') === v}">${l}</button>`).join('')}</div>${sw('college', s.college, 'Modo faculdade', 'Aulas de seg a sex, 19h–22h')}${sw('gam', s.gamify, 'Moedas e Loja')}</div>
+${grupo('Avisos')}${pushCard()}
+${acc('cfgcal', `<span>Calendário e cachorros</span>`, '', `<div class="mut">Alternativa aos avisos do app: baixe e toque em Adicionar tudo no Calendário do iPhone.</div><button class="btn ghost full" data-a="ics">${ic('download')}Baixar avisos (Calendário)</button><div class="grp">Cuidados dos cachorros</div>${(S.pet || []).map(p => `<div class="item"><div class="t">${esc(p.title)}<div class="mut">A cada ${p.every} dias${p.last ? ' · último ' + sd2(p.last) : ''}</div></div>${ib('edit', 'Editar ' + p.title, 'editpet', p.id)}</div>`).join('')}<button class="btn sm ghost" data-a="addpet">${ic('plus')}Cuidado</button>`, false)}
+${grupo('Notion e backup')}<div class="card">${sw('synctog', s.sync.on, 'Enviar o dia sozinho', s.sync.last ? 'Último envio: ' + new Date(s.sync.last).toLocaleString('pt-BR') : 'Ainda não enviou')}<div class="set col"><button class="btn full" data-a="export">${ic('download')}Exportar backup</button><div class="mut">${cloud}${s.lastBackup ? ' Último arquivo: ' + s.lastBackup.split('-').reverse().join('/') + '.' : ''} As fotos não entram.</div></div></div>
+${acc('cfgnot', `<span>Chave e link do Notion</span>`, s.sync.key ? 'chave salva' : 'falta a chave', `<label>Chave do app</label><input data-c="synckey" type="password" autocomplete="off" value="${esc(s.sync.key)}" placeholder="a mesma do Netlify (APP_KEY)"><button class="btn ghost full" data-a="syncnow">${ic('upload')}Enviar hoje agora</button><label>Link do seu Notion</label><input data-c="notion" type="url" value="${esc(s.notion || '')}" placeholder="https://notion.so/…">${s.notion ? `<a href="${esc(s.notion)}" target="_blank" rel="noopener">${ic('external-link')}Abrir Notion</a>` : ''}`, !s.sync.key)}
+${acc('cfgrest', `<span>Restaurar</span>`, '', `${s.sync.key ? `<div class="row"><button class="btn ghost sm grow" data-a="cbk">${ic('upload')}Salvar na nuvem</button><button class="btn ghost sm grow" data-a="crest">${ic('download')}Trazer da nuvem</button></div>` : ''}<label>Restaurar de arquivo</label><input type="file" accept=".json,application/json" data-c="restore">`, false)}
+${acc('cfgadv', `<span>Avançado</span>`, APP_V, `<div class="grp">Listas</div><div class="row wrap"><button class="btn sm ghost" data-a="mtab" data-v="exp">${ic('lightbulb-on')}Quero explorar</button><button class="btn sm ghost" data-a="mtab" data-v="laz">${ic('cloud-sun')}Ideias de tempo livre</button></div>
 <div class="grp">Conexão</div><label>Endereço da função</label><input data-c="syncurl" value="${esc(s.sync.url)}">
 <div class="grp">Backup em texto</div><div class="row wrap"><button class="btn sm ghost" data-a="copy">${ic('copy')}Copiar</button><button class="btn sm ghost" data-a="paste">${ic('upload')}Colar</button></div>
 <button class="btn danger full" data-a="wipe">${ic('trash')}Apagar tudo deste aparelho</button><div class="mut">Versão do app: ${APP_V}</div>`, false)}`;
@@ -1285,10 +1286,11 @@ function renderNow() {
   else if (ui.tab === 'corpo') { const CN = { saude:'Resumo', treino: 'Treino', dieta: 'Dieta', metas: 'Evolução' }; p = `<nav class="crumbs" aria-label="Você está em">${crumb(['Corpo', 'ctab', 'saude'], [CN[ui.corpo] || 'Treino'])}</nav>`; }
   else if (ui.tab === 'desafios') p = `<nav class="crumbs" aria-label="Você está em">${crumb(['Desafios', 'dt', 'detox'], [ui.dt === 'melhorar' ? 'Melhorar' : 'Detox'])}</nav>`;
   else p = esc(p);
+  if (ui.tab === 'corpo' || ui.tab === 'desafios' || (ui.tab === 'mais' && MN[ui.mais] && !MP[ui.mais])) p = '';
   const onCfg = ui.tab === 'mais' && ['cfg', 'exp', 'laz'].includes(ui.mais), onLoja = ui.tab === 'mais' && ui.mais === 'loja';
   const calmo = !(ui.tab === 'mais' && ui.mais === 'loja'), nn = notifs().length, hud = `<div class="hud"><button data-a="notif" aria-label="Avisos${nn ? ': ' + nn : ''}">${ic('bell')}${nn ? (calmo ? '<span class="ndot"></span>' : `<span class="nbadge">${nn}</span>`) : ''}</button><button data-a="cfg" class="${onCfg ? 'on' : ''}" aria-label="Ajustes" ${onCfg ? 'aria-current="page"' : ''}>${ic('sliders')}</button>${S.settings.gamify && !calmo ? `<button data-a="loja" class="${onLoja ? 'on' : ''}" aria-label="Moedas: abrir loja" ${onLoja ? 'aria-current="page"' : ''}>${ic('coin')}<span>${coins()}</span></button>` : ''}${calmo ? '' : `<span>${ic('drop')}<span>${L(S.water[k] || 0)}/${L(num(S.settings.waterGoal))} L</span></span>`}</div>`;
   const prev = /github\.io$/.test(location.hostname) ? `<div class="banner warn">${ic('info-box')}<span>Versão web provisória. Treino, rotina e fotos funcionam. Planilha, Notion e avisos voltam no app oficial dia 20/11 (leve um backup para lá).</span></div>` : '';
-  $('#top').innerHTML = `${hud}${prev}<h1 class="px">${esc(h)}</h1><div class="subt">${p}</div>`;
+  $('#top').innerHTML = `${hud}${prev}<h1 class="px">${esc(h)}</h1>${p ? `<div class="subt">${p}</div>` : ''}`;
   $('#view').innerHTML = { hoje: vHoje, corpo: vCorpo, estudos: vEstudos, desafios: vDesafios, mais: vMais }[ui.tab]();
   $('#nav').innerHTML = TABS.map(([i, c, l]) => `<button class="${ui.tab === i ? 'on' : ''}" data-a="tab" data-v="${i}" aria-label="${l}" ${ui.tab === i ? 'aria-current="page"' : ''}>${ic(c)}<span>${l}</span></button>`).join('');
   hydratePhotos();
@@ -1301,8 +1303,26 @@ function renderNow() {
     c.scrollLeft = Math.max(0, l - 16);
   });
   chipMem.sig = sig;
+  pillThumbs();
   document.querySelectorAll('.wchart').forEach(c => { c.scrollLeft = c.scrollWidth; });
 }
+
+/* v104: o fundo escuro em pílula desliza da opção anterior até a tocada. A tela é redesenhada a cada toque, por isso a posição antiga fica guardada. */
+const pillMem = {};
+function pillThumbs() {
+  document.querySelectorAll('.seg').forEach(s => {
+    const on = s.querySelector('.chip.on'), first = s.querySelector('.chip');
+    let t = s.querySelector('.thumb');
+    if (!on || !on.offsetWidth) { if (t) t.remove(); return; }
+    const key = first.dataset.a, to = { x: on.offsetLeft, w: on.offsetWidth }, from = pillMem[key];
+    if (!t) { t = document.createElement('i'); t.className = 'thumb'; t.setAttribute('aria-hidden', 'true'); s.prepend(t); }
+    const put = p => { t.style.transform = 'translateX(' + p.x + 'px)'; t.style.width = p.w + 'px'; };
+    t.style.transition = 'none'; put(from || to); void t.offsetWidth; t.style.transition = ''; put(to);
+    pillMem[key] = to;
+  });
+}
+addEventListener('resize', pillThumbs);
+if (document.fonts) document.fonts.ready.then(pillThumbs);
 
 /* ---------- ações ---------- */
 function finishSession() {
@@ -1327,7 +1347,7 @@ function newCh(kind, title, days, done) {
   S.challenges.push(c);
 }
 const A = {
-  tab: v => { ui.tab = v; window.scrollTo(0, 0); },
+  tab: v => { ui.tab = v; if (v === 'mais' && ['cfg', 'exp', 'laz'].includes(ui.mais)) ui.mais = 'jor'; window.scrollTo(0, 0); },
   cfg: () => { ui.tab = 'mais'; ui.mais = 'cfg'; window.scrollTo(0, 0); },
   semferiado: () => { S.settings.semFeriado = Object.assign({}, S.settings.semFeriado, { [dkey()]: 1 }); save(); toast('Ok: hoje fica a rotina normal.'); },
   icsskip: () => { S.settings.icsSkip = dkey(); save(); },
@@ -2145,7 +2165,7 @@ const pushCall = async (method, body) => { const r = await fetch(pushUrl(), { me
 function pushCard() {
   const on = S.settings.push && S.settings.push.on, k = S.settings.sync.key;
   const msg = !k ? 'Primeiro coloque a chave do app no card do Notion.' : !pushSupported() ? 'Para receber avisos, abra o app pelo ícone da tela inicial (iPhone com iOS 16.4 ou mais novo).' : on ? 'Ligados. Eu aviso no dia certo: lembretes pessoais, Roadmap do Notion, dia do pagamento, fatura, contas e metas.' + (S.settings.push.err ? ' Último erro: ' + esc(S.settings.push.err) : '') : 'Desligados. Ligue para eu te lembrar das contas nos dias que importam.';
-  return `<div class="card">${sec('bell', 'Avisos no iPhone')}<div class="banner">${ic('info-box')}<span>${msg}</span></div>${k && pushSupported() ? (on ? `<div class="row wrap"><button class="btn" data-a="pushtest">${ic('bell')}Enviar aviso de teste</button><button class="btn ghost" data-a="pushoff">Desligar</button></div>` : `<button class="btn full" data-a="pushon">${ic('bell')}Ligar avisos</button>`) : ''}</div>`;
+  return `<div class="card"><div class="set"><div class="grow"><b>Avisos no iPhone</b><div class="mut">${msg}</div></div></div>${k && pushSupported() ? (on ? `<div class="row wrap"><button class="btn" data-a="pushtest">${ic('bell')}Enviar aviso de teste</button><button class="btn ghost" data-a="pushoff">Desligar</button></div>` : `<button class="btn full" data-a="pushon">${ic('bell')}Ligar avisos</button>`) : ''}</div>`;
 }
 const b64u8 = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = (s + p).replace(/-/g, '+').replace(/_/g, '/'), r = atob(b); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
 async function pushOn() {
@@ -2248,4 +2268,4 @@ function healthActionsInit(){
  });
 }
 
-function homeModeNav(){const week=ui.hv==='semana',simple=FOCO()&&!week,full=!FOCO()&&!week;return '<div class="chips" role="group" aria-label="Modo de visualização"><button class="chip '+(simple?'on':'')+'" data-a="focoon" aria-pressed="'+simple+'">Simples</button><button class="chip '+(full?'on':'')+'" data-a="focooff" aria-pressed="'+full+'">Completo</button><button class="chip '+(week?'on':'')+'" data-a="hv" data-v="semana" aria-pressed="'+week+'">Semana</button></div>';}
+function homeModeNav(){const week=ui.hv==='semana',simple=FOCO()&&!week,full=!FOCO()&&!week;return '<div class="chips seg" role="group" aria-label="Modo de visualização"><button class="chip '+(simple?'on':'')+'" data-a="focoon" aria-pressed="'+simple+'">Simples</button><button class="chip '+(full?'on':'')+'" data-a="focooff" aria-pressed="'+full+'">Completo</button><button class="chip '+(week?'on':'')+'" data-a="hv" data-v="semana" aria-pressed="'+week+'">Semana</button></div>';}

@@ -113,7 +113,7 @@ function vDinheiro() {
   const d = dinS(); if (!d.plan) return dinEmpty();
   const P = dinEff(), mo = ui.mo, m = dinMonth(mo), sem = dinSem(m.sobra), folga = dinFolga(), paid = d.paid[mo] || {};
   const dv = ui.dv === 'y' ? 'y' : 'm';
-  const seg = `<div class="chips"><button class="chip ${dv === 'm' ? 'on' : ''}" data-a="dv" data-v="m">Mês</button><button class="chip ${dv === 'y' ? 'on' : ''}" data-a="dv" data-v="y">Ano</button></div>`;
+  const seg = `<div class="chips seg"><button class="chip ${dv === 'm' ? 'on' : ''}" data-a="dv" data-v="m">Mês</button><button class="chip ${dv === 'y' ? 'on' : ''}" data-a="dv" data-v="y">Ano</button></div>`;
   if (dv === 'y') return seg + dinAnoCard(P);
   let out = seg + `<div class="row sp card slim">${ib('chevron-left', 'Mês anterior', 'mo', -1)}<b class="cap1">${new Date(+mo.slice(0, 4), +mo.slice(5, 7) - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</b>${ib('chevron-right', 'Próximo mês', 'mo', 1)}</div>`;
   out += P.exemplo ? `<div class="banner warn">${ic('info-box')}<span>Dados de exemplo. Importe o seu arquivo em “Dados” lá embaixo.</span></div>` : '';
