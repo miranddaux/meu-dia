@@ -1129,7 +1129,7 @@ function vMais() {
 }
 function journeyNext() {
   const k = dkey(), out = [], rd = roadLoad();
-  (rd.items || []).filter(x => x.status !== 'Concluído' && x.date <= k).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).forEach(x => out.push({ icon:'book-open', title:x.title, meta:x.date < k ? 'Roadmap · atrasado ' + sd2(x.date) : 'Roadmap · hoje', a:'roaddone', v:x.id, cta:'Concluir' }));
+  (rd.items || []).filter(x => x.status !== 'Concluído' && (FOCO() ? x.date === k : x.date <= k)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).forEach(x => out.push({ icon:'book-open', title:x.title, meta:x.date < k ? 'Roadmap · atrasado ' + sd2(x.date) : 'Roadmap · hoje', a:'roaddone', v:x.id, cta:'Concluir' }));
   (S.reminders || []).filter(r => remVivo(r, k) && r.date <= k).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).forEach(r => out.push({ icon:'bell', title:r.title, meta:r.date < k ? 'Lembrete · atrasado ' + sd2(r.date) : 'Lembrete · hoje' + (r.time ? ' às ' + r.time : ''), a:'remdone', v:r.id, cta:'Concluir' }));
   const dow = new Date().getDay();
   if (dow >= 1 && dow <= 5 && !(S.studyLog[k] && S.studyLog[k].done)) {
@@ -1812,12 +1812,12 @@ function roadCard() {
   const dd = d => d.split('-').reverse().slice(0, 2).join('/');
   let b = '';
   if (hoje.length) b += `<div class="grp">Hoje</div>` + hoje.map(x => row(x, '')).join('');
-  if (atr.length) b += `<div class="grp">Para retomar</div>` + atr.slice(-3).map(x => row(x, dd(x.date))).join('') + (atr.length > 3 ? `<div class="mut">+${atr.length - 3} mais no Notion.</div>` : '');
+  if (atr.length && !FOCO()) b += `<div class="grp">Para retomar</div>` + atr.slice(-3).map(x => row(x, dd(x.date))).join('') + (atr.length > 3 ? `<div class="mut">+${atr.length - 3} mais no Notion.</div>` : '');
   if (prox.length) b += `<div class="grp">Próximos dias</div>` + prox.map(x => row(x, dd(x.date))).join('');
   if (!b) b = `<div class="mut">${rd.err ? 'Não consegui ler o Roadmap agora (' + esc(rd.err) + '). Mostrando o que tinha salvo.' : rd.at ? 'Nada marcado no Roadmap para hoje.' : 'Carregando…'}</div>`;
   else if (rd.err) b += `<div class="mut">Sem conexão agora. Mostrando o último que carregou.</div>`;
   const pend = hoje.filter(x => x.status !== 'Concluído').length;
-  return acc('road', 'Estudo do Roadmap', hoje.length ? `${hoje.length - pend}/${hoje.length} hoje` : (atr.length ? `${atr.length} p/ retomar` : ''), `${b}<div class="row"><button class="btn sm ghost" data-a="roadrefresh">${ic('reload')}Atualizar</button></div><div class="mut">Feito marca como Concluído no Notion. Para adiar ou anotar, use o Sistema XP no Claude.</div>`, !!pend);
+  return acc('road', 'Estudo do Roadmap', hoje.length ? `${hoje.length - pend}/${hoje.length} hoje` : (atr.length && !FOCO() ? `${atr.length} p/ retomar` : ''), `${b}<div class="row"><button class="btn sm ghost" data-a="roadrefresh">${ic('reload')}Atualizar</button></div><div class="mut">Feito marca como Concluído no Notion. Para adiar ou anotar, use o Sistema XP no Claude.</div>`, !!pend);
 }
 /* ---- Histórico: aulas feitas (Roadmap Concluído + log de inglês), só leitura ---- */
 const HIST_KEY = 'meudia_hist';

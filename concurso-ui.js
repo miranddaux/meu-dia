@@ -159,10 +159,10 @@ function diaCard(k,items){
   const n=conDate(k).getDay(),fer=feriado(k),ferias=g27Vacation(k),slots=ferias?[]:conDaySlots(k),st=conStore();
   const item=(on,a,v,hora,t,sub)=>({on,a,v,hora:hora||'',t,sub:sub||''});
   const l=slots.map(s=>item(!!st.done[k+'|'+s.id],'conDone',k+'|'+s.id,s.when.split('–')[0],s.title,conDetalhe(k,s)));
-  let trabalho=false;
+  
   items.forEach(x=>{
     if(x.id==='est'&&(slots.length||ferias||n===0||k===CON_PROVA))return;
-    if(x.id==='trab'){trabalho=!(ferias||fer||n===0||n===6);return;} /* trabalho é horário, não tarefa para marcar */
+    if(x.id==='trab'&&(ferias||fer||n===0||n===6))return;
     if(x.id==='trn'&&![1,3,5].includes(n))return;
     l.push(item(focoDone(x,k),'focot',x.id,DIA_HORA[x.id]||'',x.t,''));
   });
@@ -174,7 +174,7 @@ function diaCard(k,items){
   if(agora)out+='<div class="dia-agora"><span class="dia-h">'+esc(agora.hora||'Hoje')+'</span><b>'+esc(agora.t)+'</b>'+(agora.sub?'<p>'+esc(agora.sub)+'</p>':'')+'<button type="button" class="btn full" '+attr(agora)+'>'+ic('check')+'Feito</button></div>';
   else if(l.length)out+='<p class="dia-fim">Tudo feito por hoje. Pode descansar.</p>';
   if(falta.length>1)out+='<div class="dia-depois">'+falta.slice(1).map(row).join('')+'</div>';
-  if(trabalho)out+='<p class="dia-info">Trabalho · '+DIA_HORA.trab+'</p>';
+  if(k>=CON_INICIO&&k<CON_PROVA){const d=Math.round((conDate(CON_PROVA)-conDate(k))/864e5);out+='<p class="dia-info">'+(d===1?'A prova é amanhã':d+' dias para a prova')+'</p>';}
   if(feitos.length)out+='<details class="dia-feitos" data-w="feitos" '+(ui.open.feitos?'open':'')+'><summary>'+ic('check')+'<span>'+feitos.length+(feitos.length>1?' feitos':' feito')+'</span></summary>'+feitos.map(row).join('')+'</details>';
   const m=DIA_MARCOS.find(x=>x[0]>=k);
   if(m&&(conDate(m[0])-conDate(k))/864e5<=7)out+='<button type="button" class="dia-mc" data-a="conOpen">'+ic('flag')+'<span>'+esc(diaMarco(k))+'</span></button>';
@@ -233,7 +233,7 @@ function vConcurso(){
   const phase=conPhase();
   if(phase==='after')return conAfter();
   const st=conStats(),w=conSelectedWeek(),day=conSelectedDay(w),diff=Math.max(0,Math.round((conDate(CON_PROVA)-conDate(dkey()))/864e5));
-  return '<div class="con-shell"><section class="con-hero calmo"><h2>'+(diff?'Um dia de cada vez':'A prova é hoje')+'</h2><p>COREN-SP · prova em 07/03'+(phase==='pre'?' · começa em 04/01':st.finished?' · '+st.finished+(st.finished===1?' dia feito':' dias feitos'):'')+'</p></section><section class="con-panel">'+conTimeline(w)+conDayChoices(w,day)+conWeekContent(w)+'</section>'+(conStore().results.length?conGrades():'<details class="card con-res" data-w="conres" '+(ui.open.conres?'open':'')+'><summary>Registrar resultado</summary>'+conGrades()+'</details>')+conMais()+'</div>';
+  return '<div class="con-shell"><section class="con-hero calmo"><h2>'+(diff?'Um dia de cada vez':'A prova é hoje')+'</h2><p>COREN-SP · prova em 07/03'+(diff&&phase!=='pre'?' · faltam '+diff+(diff===1?' dia':' dias'):'')+(phase==='pre'?' · começa em 04/01':st.finished?' · '+st.finished+(st.finished===1?' dia feito':' dias feitos'):'')+'</p></section><section class="con-panel">'+conTimeline(w)+conDayChoices(w,day)+conWeekContent(w)+'</section>'+(conStore().results.length?conGrades():'<details class="card con-res" data-w="conres" '+(ui.open.conres?'open':'')+'><summary>Registrar resultado</summary>'+conGrades()+'</details>')+conMais()+'</div>';
 }
 function concursoInit(){
   conStore();
