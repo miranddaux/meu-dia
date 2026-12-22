@@ -82,7 +82,8 @@ exports.handler = async event => {
         id: p.id, url: p.url, title: plain(g['Tópico'] && g['Tópico'].title), date: g.Data && g.Data.date ? g.Data.date.start.slice(0, 10) : '',
         tipo: g.Tipo && g.Tipo.select ? g.Tipo.select.name : '', cat: g.Categoria && g.Categoria.select ? g.Categoria.select.name : '',
         status: g.Status && g.Status.select ? g.Status.select.name : '', xp: g.XP && typeof g.XP.number === 'number' ? g.XP.number : 0,
-        crit: plain(g['Critério de conclusão'] && g['Critério de conclusão'].rich_text)
+        crit: plain(g['Critério de conclusão'] && g['Critério de conclusão'].rich_text),
+        nota: plain(g.Notas && g.Notas.rich_text).slice(0, 900)
       };
     }).filter(x => x.title && x.date);
     return { statusCode: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ok: true, today: date, items }) };

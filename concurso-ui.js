@@ -1,6 +1,6 @@
 'use strict';
-/* Meu Dia v100 — plano de estudos por etapas. Interface local, sem sobrescrever dados.
-   Fonte vigente: Notion 20/12/2026. Registros locais entram no backup do Meu Dia. */
+/* Meu Dia v102 — plano de estudos por etapas. Interface local, sem sobrescrever dados.
+   Fonte vigente: Painel geral do Notion, 22/12/2026. Páginas e questões vêm das Notas do Roadmap. Registros locais entram no backup do Meu Dia. */
 const CON_INICIO='2027-01-04',CON_PROVA='2027-03-07';
 const CON_LINK_PLANO='https://app.notion.com/p/43c34785429b814e8b26c34fb5cf9da0';
 const CON_LINK_BIB='https://app.notion.com/p/43d34785429b8115813ee760dafe36e7';
@@ -32,7 +32,7 @@ function conSlots(k){
     s('mat','07h15–08h15','Matemática · fundamentos','02 · Matemática ORIGINAL, 44 páginas','Siga o sumário original. Use o complemento 03 quando dominar a base.')
   ];
   if(d===2)return [
-    s('ing','06h–07h','Inglês com Cláudio','Inglês · aula / revisão','Horário sujeito ao combinado com Cláudio.'),
+    s('ing','06h–07h','Inglês com o Claude','Inglês · aula / revisão','Aula com o Claude, no chat. Sem horário a combinar.'),
     s('adm','07h15–08h15','Administração pública e ética','06 · Administração e ética',module)
   ];
   if(d===3)return [
@@ -45,27 +45,77 @@ function conSlots(k){
     s('pt30','07h45–08h15','Português · questões e erros','01 · Língua Portuguesa','30 minutos: corrigir questões e revisar erros.')
   ];
   if(d===5)return [
-    s('ing','06h–07h','Inglês com Cláudio','Inglês · aula / revisão','Horário sujeito ao combinado com Cláudio.'),
-    s('office','07h15–07h45','Office e IA','05 · Word, Excel, PowerPoint e IA',module+' · revisão e questões'),
-    s('info','07h45–08h15','Informática e segurança','04 · Informática geral',module+' · revisão e questões')
+    s('ing','06h–07h','Inglês com o Claude','Inglês · aula / revisão','Aula com o Claude, no chat. Sem horário a combinar.'),
+    s('office','07h15–08h','Office e IA','05 · Word, Excel, PowerPoint e IA',module+' · revisão e questões'),
+    s('info','08h–08h15','Informática e segurança','04 · Informática geral',module+' · revisão e questões')
   ];
   if(k==='2027-03-06')return [
     s('rev','08h30–09h','20 questões de revisão','11 · Simulados COREN','Apenas revisar o que já sabe.'),
     s('err','09h–09h30','Rever erros e fórmulas','Caderno de erros','Sem matéria nova.'),
     s('bag','09h30–10h','Conferir documentos e deslocamento','Cartão de prova e documentos','Encerrar até as 10h.')
   ];
-  const simulated={'2027-01-09':1,'2027-01-30':2,'2027-02-20':3};
-  if(simulated[k])return [
-    s('sim','08h30–09h50','Simulado '+simulated[k]+' · 40 itens','11 · Caderno de Simulados','Sem consulta; reserve o tempo de prova.'),
-    s('disc','09h50–10h50','Discursiva · estudo de caso','11 · Simulados e discursivas','20 a 30 linhas, foco nos conhecimentos específicos.'),
-    s('review','10h50–12h','Correção e caderno de erros','Gabarito + controle de evolução','Registre acertos, erros, brancos e 3 dificuldades.')
+  const provas={
+    '2027-01-09':['Simulado 1 · aquecimento','PDF 11, Q001–040, pp. 3–16. Sem consulta.'],
+    '2027-01-30':['Prova real Quadrix · CRBio-1','40 itens. Link no Complemento. Sem consulta.'],
+    '2027-02-20':['Prova real Quadrix · CRO-SP','Básicos, itens 1–40. Link no Complemento.'],
+    '2027-02-27':['Prova real Quadrix · Coren-AC','Legislação, itens 41–70. Link no Complemento.']
+  };
+  if(k==='2027-02-27')return [
+    s('sim','08h30–09h30',provas[k][0],provas[k][1],''),
+    s('review','09h30–10h30','Corrigir + Lista B de Matemática','PDF 02, pp. 39–42',''),
+    s('disc','10h30–12h','Discursiva · caso 6 e correção','PDF 11, 20 a 30 linhas','')
+  ];
+  if(provas[k])return [
+    s('sim','08h30–09h50',provas[k][0],provas[k][1],''),
+    s('disc','09h50–10h50','Discursiva · estudo de caso','PDF 11, 20 a 30 linhas',''),
+    s('review','10h50–12h','Correção e caderno de erros','Acertos, erros, brancos e 3 pontos fracos','')
   ];
   return [
     s('esp','08h30–09h30','Conhecimentos específicos','06–09 · Apostilas específicas',module+' · temas mais cobrados'),
-    s('quest','09h30–10h30','Questões e raciocínio','Apostilas + caderno de questões','Resolver sem consulta e corrigir.'),
+    s('quest','09h30–10h30','30 min Matemática + 30 min Office','Caderno de erros e computador',''),
     s('disc','10h30–11h30','Discursiva · caso prático','11 · Caderno de Simulados','Treinar 20 a 30 linhas.'),
     s('review','11h30–12h','Revisar erros da semana','Registro de evolução','Escolha três erros para revisar.')
   ];
+}
+/* v102: rotina depois da prova (Painel geral, 22/12). Serve à Home e à aba Estudos. */
+function conPosSlots(k){
+  if(k<=CON_PROVA)return [];
+  const s=(id,when,title)=>({id:'pos-'+id,when,title,material:'',info:''});
+  return ({
+    1:[s('a','06h–07h','Matemática e lógica'),s('b','07h15–08h15','Python')],
+    2:[s('a','06h–07h','Inglês com o Claude'),s('b','07h15–08h15','Português ou edital')],
+    3:[s('a','06h–07h','Front-end'),s('b','07h15–08h15','UI/UX · portfólio')],
+    4:[s('a','06h–07h','Direito e edital'),s('b','07h15–08h15','Python')],
+    5:[s('a','06h–07h','Inglês com o Claude'),s('b','07h15–08h15','Informática e TI')],
+    6:[s('a','08h30–10h','Questões de concurso'),s('b','10h15–11h30','Projeto ou PIM'),s('c','11h30–12h','Plano da semana')]
+  })[conDate(k).getDay()]||[];
+}
+const conDaySlots=k=>k>CON_PROVA?conPosSlots(k):conSlots(k);
+/* a sessão do dia no Roadmap do Notion: título, nota (páginas e questões) e id */
+function conRoad(k){return ((roadLoad().items)||[]).find(x=>x.date===k&&/^(COREN · \d|PÓS-PROVA · \d)/.test(x.title||''))||null;}
+/* "06h: PDF 08… 07h15: PDF 03…" vira {'06h':'PDF 08…','07h15':'PDF 03…'} */
+function conNota(k){
+  const r=conRoad(k),o={};if(!r||!r.nota)return o;
+  const t=r.nota.replace(/\s*\[[^\]]*\]\s*$/,''),rx=/(?:^|\s)(\d{2}h\d{0,2})(?:\s\([^)]*\))?:\s/g,m=[...t.matchAll(rx)];
+  m.forEach((x,i)=>{o[x[1]]=t.slice(x.index+x[0].length,i+1<m.length?m[i+1].index:t.length).trim();});
+  return o;
+}
+const conDetalhe=(k,slot)=>{const t=conNota(k)[slot.when.split('–')[0]]||slot.material||'';if(t.replace(/\.$/,'')===slot.title)return '';return t.charAt(0).toUpperCase()+t.slice(1);};
+function conDoneSet(k,id){
+  if(k>dkey()||k<CON_INICIO||k===CON_PROVA||!conDaySlots(k).some(x=>x.id===id))return false;
+  const st=conStore(),key=k+'|'+id,antes=conDayDone(k);
+  if(st.done[key])delete st.done[key];else st.done[key]=true;
+  const agora=conDayDone(k);S.studyLog=S.studyLog||{};
+  if(agora&&!antes){if(!(S.studyLog[k]||{}).done){S.studyLog[k]=Object.assign({},S.studyLog[k],{done:true});st.mapped[k]=true;}}
+  else if(antes&&!agora&&st.mapped[k]){S.studyLog[k]=Object.assign({},S.studyLog[k],{done:false});delete st.mapped[k];}
+  save();
+  /* dia completo = tarefa concluída no Notion (e o XP). Desmarcou = volta para aberta. */
+  const r=conRoad(k);
+  if(r&&agora!==antes&&S.settings.sync&&S.settings.sync.key){
+    const envia=n=>{if(ui.roadBusy&&n>0){setTimeout(()=>envia(n-1),1500);return;}const feito=conDayDone(k),at=conRoad(k);if(at&&(at.status==='Concluído')!==feito)roadSet(at.id,feito?'Concluído':'Não iniciado');};
+    setTimeout(()=>envia(5),0);
+  }
+  return true;
 }
 function conSelectedWeek(){
   const d=conWeek(dkey());
@@ -78,7 +128,7 @@ function conSelectedDay(w){
   return today>=bounds.start&&today<=bounds.end?today:bounds.start;
 }
 function conDayDone(k){
-  const slots=conSlots(k),st=conStore();
+  const slots=conDaySlots(k),st=conStore();
   return slots.length>0&&slots.every(x=>!!st.done[k+'|'+x.id]);
 }
 function conStats(){
@@ -91,14 +141,23 @@ function conStats(){
   return {finished,total:54,results:r.length,correct:ac,wrong:er,blank:bl,net:ac-er,bases:bases.length,advanced:advanced.length};
 }
 function conLink(url,title){return '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(title)+'</a>';}
-function concursoHomeCard(){
-  const phase=conPhase(),today=dkey(),st=conStats(),slots=conSlots(today);
-  if(phase==='after')return '<div class="con-home card"><div class="con-home-head"><b>Próxima fase · concursos e tecnologia</b><span class="con-tag">Pós-prova</span></div><div class="mut">Base geral, próximo edital e projetos retomados gradualmente.</div><button class="btn ghost sm" data-a="conOpen">Abrir meu roadmap</button></div>';
-  const title=phase==='pre'?'Preparação COREN · início 04/01':'Operação COREN · estudos de hoje';
-  const sub=phase==='pre'?'A rotina de 2027 já está organizada. Até lá, separe as apostilas e preserve as férias.':
-    slots.length?slots.slice(0,2).map(x=>x.when+' · '+x.title).join('  /  '):
-    today===CON_PROVA?'Hoje: prova oficial. Consulte seu cartão.':'Hoje não há estudo obrigatório. Aproveite o descanso.';
-  return '<div class="con-home card"><div class="con-home-head"><b>'+esc(title)+'</b><span class="con-tag">v101</span></div><p>'+esc(sub)+'</p><div class="con-home-foot"><span>'+st.finished+'/54 dias concluídos</span><button class="btn sm" data-a="conOpen">Ver plano e materiais</button></div></div>';
+/* v102: Home. Um card só: o que fazer hoje, na ordem do dia, com um toque por item. */
+const DIA_MARCOS=[['2027-01-04','inscrição do COREN e decisão da CETESB'],['2027-01-11','último dia de inscrição: COREN e CETESB'],['2027-01-12','último dia para pagar o COREN'],['2027-02-04','fecha a Receita Federal'],['2027-02-08','decidir o TRT-MT'],['2027-02-12','fecha o TRT-MT'],['2027-03-02','local da prova do COREN'],['2027-03-07','prova do COREN'],['2027-04-17','prova de Python'],['2027-06-12','entrega do PIM'],['2027-06-30','decidir faculdade, ENEM e moradia']];
+function diaMarco(k){
+  const m=DIA_MARCOS.find(x=>x[0]>=k);if(!m)return '';
+  const n=Math.round((conDate(m[0])-conDate(k))/864e5);
+  return conFmt(m[0])+' · '+m[1]+(n===0?' (hoje)':n===1?' (amanhã)':' (em '+n+' dias)');
+}
+const DIA_HORA={trab:'09h–17h',trn:'17h'};
+function diaCard(k,items){
+  const n=conDate(k).getDay(),fer=feriado(k),ferias=g27Vacation(k),slots=ferias?[]:conDaySlots(k),st=conStore();
+  const row=(on,a,v,hora,t,sub)=>'<button type="button" class="dia-row '+(on?'on':'')+'" data-a="'+a+'" data-v="'+esc(v)+'" aria-pressed="'+on+'"><span class="fck">'+(on?ic('check'):'')+'</span><span class="dia-tx"><b>'+esc(t)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span><span class="dia-h">'+esc(hora||'')+'</span></button>';
+  const l=slots.map(s=>{const on=!!st.done[k+'|'+s.id];return {on,h:row(on,'conDone',k+'|'+s.id,s.when.split('–')[0],s.title,conDetalhe(k,s))};});
+  items.filter(x=>!(x.id==='est'&&(slots.length||ferias||n===0||k===CON_PROVA))).filter(x=>!(x.id==='trab'&&(ferias||fer||n===0||n===6))).filter(x=>!(x.id==='trn'&&![1,3,5].includes(n))).forEach(x=>{const on=focoDone(x,k);l.push({on,h:row(on,'focot',x.id,DIA_HORA[x.id]||'',x.t,'')});});
+  const feitos=l.filter(x=>x.on).length;
+  const aviso=k===CON_PROVA?'Prova do COREN à tarde. Documento com foto, caneta preta ou azul e cartão com o local.':ferias?'Férias. Sem estudo e sem cobrança.':fer?fer+': o estudo de hoje é opcional.':n===0?'Domingo livre.':'';
+  const mc=diaMarco(k);
+  return '<div class="card dia"><div class="row sp"><h2 class="px">'+ic('sun')+'<span>Hoje</span></h2>'+(l.length?'<span class="mut">'+feitos+' de '+l.length+'</span>':'')+'</div>'+(aviso?'<p class="dia-av">'+esc(aviso)+'</p>':'')+l.map(x=>x.h).join('')+(mc?'<button type="button" class="dia-mc" data-a="conOpen">'+ic('flag')+'<span>'+esc(mc)+'</span></button>':'')+'</div>';
 }
 function conTimeline(w){
   const b=conRange(w);
@@ -114,81 +173,60 @@ function conDayChoices(w,selected){
 }
 function conSlotCard(k,slot,i){
   const st=conStore(),done=!!st.done[k+'|'+slot.id],future=k>dkey();
-  return '<div class="con-slot '+(done?'is-done':'')+'"><div class="con-when">'+esc(slot.when)+'</div><div class="con-slot-body"><b>'+esc(slot.title)+'</b><div class="mut">'+esc(slot.material)+'</div><div class="con-info">'+esc(slot.info)+'</div></div><button type="button" class="con-mark '+(done?'is-done':'')+'" data-a="conDone" data-v="'+k+'|'+slot.id+'" aria-label="'+esc((done?'Desmarcar':'Marcar como feito')+': '+slot.title)+'" aria-pressed="'+done+'" '+(future?'disabled title="Disponível no dia do estudo"':'')+'>'+(done?'✓':'○')+'</button></div>';
+  return '<div class="con-slot '+(done?'is-done':'')+'"><div class="con-when">'+esc(slot.when)+'</div><div class="con-slot-body"><b>'+esc(slot.title)+'</b>'+(conDetalhe(k,slot)?'<div class="mut">'+esc(conDetalhe(k,slot))+'</div>':'')+(slot.info&&!conRoad(k)?'<div class="con-info">'+esc(slot.info)+'</div>':'')+'</div><button type="button" class="con-mark '+(done?'is-done':'')+'" data-a="conDone" data-v="'+k+'|'+slot.id+'" aria-label="'+esc((done?'Desmarcar':'Marcar como feito')+': '+slot.title)+'" aria-pressed="'+done+'" '+(future?'disabled title="Disponível no dia do estudo"':'')+'>'+(done?'✓':'○')+'</button></div>';
 }
 function conWeekContent(w){
   const k=conSelectedDay(w),slots=conSlots(k),today=dkey(),n=conDate(k).getDay(),done=conDayDone(k);
-  let body='<div class="con-section-title"><div><span class="con-eyebrow">Programação</span><h2>'+CON_WEEKDAYS[n]+' · '+conFmt(k)+(k===today?' · hoje':'')+'</h2></div>'+(slots.length?'<span class="con-tag">'+slots.filter(x=>conStore().done[k+'|'+x.id]).length+'/'+slots.length+' blocos</span>':'')+'</div>';
+  let body='<div class="con-section-title"><div><h2>'+CON_WEEKDAYS[n]+' · '+conFmt(k)+(k===today?' · hoje':'')+'</h2></div>'+(slots.length?'<span class="con-tag">'+slots.filter(x=>conStore().done[k+'|'+x.id]).length+'/'+slots.length+' blocos</span>':'')+'</div>';
   if(k===CON_PROVA){
     body+='<div class="con-message"><b>Prova oficial do COREN-SP</b><span>Não estude conteúdo novo. Confira o local, o horário, os documentos e o cartão individual.</span></div>';
   }else if(n===0){
     body+='<div class="con-message"><b>Domingo livre</b><span>Descanso e tempo com a Nayara. Não há tarefas obrigatórias.</span></div>';
   }else{
-    if(k>today)body+='<p class="con-hint">Planejamento futuro. O registro de conclusão será liberado na data.</p>';
     body+='<div class="con-slots">'+slots.map((x,i)=>conSlotCard(k,x,i)).join('')+'</div>';
-    body+='<p class="con-hint">Método sugerido: 25 min de teoria + 5 min de pausa + 25 min de questões + 5 min anotando erros. Adapte para blocos de 30 min.</p>';
   }
   return body;
 }
 function conGrades(){
   const st=conStats(),r=conStore().results.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
   const perf=st.results?('<div class="con-stat"><b>'+st.correct+'</b><span>acertos</span></div><div class="con-stat"><b>'+st.net+'</b><span>pontos líquidos</span></div>'):'<div class="con-stat"><b>—</b><span>acertos</span></div><div class="con-stat"><b>—</b><span>pontos líquidos</span></div>';
-  const gate=st.bases>=2?'Base de Matemática: meta 14/20 atingida em duas listas.':'Matemática: meta inicial de 14/20 em duas listas diferentes.';
-  const goal=st.advanced>=2?'Meta seguinte de 16/20 atingida em duas listas.':'Depois da base: buscar 16/20 em duas listas diferentes.';
+  const gate=st.advanced>=2?'Matemática: 16/20 em duas listas. Meta batida.':st.bases>=2?'Matemática: 14/20 batido. Agora, 16/20 em duas listas.':'Meta de Matemática: 14/20 na Lista A (15/02) e na Lista B (22/02).';
   const rows=r.map(x=>'<div class="con-result"><div><b>'+esc(x.area)+'</b><span>'+conFmt(x.date)+' · '+x.correct+'/'+x.total+' acertos · '+(x.correct-x.wrong)+' líquidos</span></div><button class="btn ghost sm" data-a="conDelete" data-v="'+esc(x.id)+'" aria-label="Excluir resultado de '+esc(x.area)+'">Remover</button></div>').join('');
-  return '<section class="con-panel"><div class="con-section-title"><div><span class="con-eyebrow">Evolução real</span><h2>Questões e simulados</h2></div></div><div class="con-metrics">'+perf+'</div><p class="con-hint">'+esc(gate)+' '+esc(goal)+'</p>'+ (r.length?rows:'<p class="con-empty">Nenhum resultado lançado. As notas começam em branco, sem valores estimados.</p>')+
-    '<button class="btn full" data-a="conScore" '+(dkey()<CON_INICIO?'disabled title="Disponível a partir de 04/01"':'')+'>Registrar resultado</button><div class="con-info">Os registros ficam neste aparelho e no backup do Meu Dia; a base do Notion precisa ser preenchida separadamente. '+conLink(CON_LINK_NOTAS,'Abrir controle de desempenho')+'</div></section>';
+  return '<section class="con-panel"><div class="con-section-title"><h2>Resultados</h2></div><div class="con-metrics">'+perf+'</div><p class="con-hint">'+esc(gate)+'</p>'+rows+
+    '<button class="btn full" data-a="conScore" '+(dkey()<CON_INICIO?'disabled title="Disponível a partir de 04/01"':'')+'>Registrar resultado</button><div class="con-info">Fica neste aparelho. '+conLink(CON_LINK_NOTAS,'Registrar também no Notion')+'</div></section>';
+}
+const CON_LINK_COMP='https://app.notion.com/p/43e34785429b8144bc7dc69d1a8172e5';
+function conMais(){
+  return '<details class="con-panel con-mais"><summary>Materiais e tarefas do Notion</summary><div class="con-links">'+conLink(CON_LINK_COMP,'Complemento: leis, Lista Zero e provas reais')+conLink(CON_LINK_BIB,'Biblioteca de apostilas')+conLink(CON_LINK_PLANO,'Plano do COREN')+conLink(CON_LINK_ROAD,'Roadmap de Estudos')+'</div>'+roadCard()+'</details>';
 }
 function conAfter(){
- const step=[
-  ['08/03–14/03','Avaliar o COREN, identificar erros e definir o próximo edital.'],
-  ['15/03–21/03','Reaproveitar Português, Matemática e Informática gerais.'],
-  ['22/03–28/03','Retomar Python e Front-end com prática pequena, sem sobrecarga.'],
-  ['29/03–04/04','Planejar Study Guild / PIM e próximos concursos com base nos editais.']
- ];
- return '<div class="con-shell"><section class="con-hero"><span class="con-eyebrow">Meu Dia · Plano de evolução</span><h2>Escadinha de concursos</h2><p>Depois do COREN: a base geral continua. Escolha o próximo concurso antes de adicionar matérias específicas.</p></section><section class="con-panel"><h2>'+(dkey()>'2027-04-04'?'Transição inicial · histórico':'Primeiras quatro semanas')+'</h2><div class="con-list">'+step.map(x=>'<div class="con-step"><b>'+x[0]+'</b><p>'+x[1]+'</p></div>').join('')+'</div><div class="con-message"><b>Prioridade de longo prazo</b><span>Nível médio / bancos e conselhos → técnico ou analista de TI, conforme diploma → controle, auditoria ou perícia com os requisitos do edital.</span></div>'+conLink(CON_LINK_BIB,'Base geral, apostilas e competências')+'</section><section class="con-panel"><h2>Histórico preservado do COREN</h2><p class="con-hint">Dias de estudo completos: '+conStats().finished+'/54. Resultados registrados podem ser consultados e corrigidos abaixo.</p></section>'+conGrades()+'<section class="con-panel"><h2>Minhas tarefas reais</h2>'+roadCard()+'</section></div>';
+  const t=dkey(),sel=ui.corenDay&&ui.corenDay>CON_PROVA?ui.corenDay:t,seg=conPlus(t,-((conDate(t).getDay()+6)%7));
+  let dias='<div class="con-days" aria-label="Dias da semana">';
+  for(let i=0;i<7;i++){const k=conPlus(seg,i),on=k===sel;dias+='<button type="button" data-a="conDay" data-v="'+k+'" class="con-day '+(on?'is-on':'')+'" aria-pressed="'+on+'"><span>'+CON_WEEKDAYS[conDate(k).getDay()]+'</span><b>'+k.slice(8,10)+'</b>'+(conDayDone(k)?'<span class="con-day-mark">✓</span>':'')+'</button>';}
+  dias+='</div>';
+  const sl=conPosSlots(sel);
+  return '<div class="con-shell"><section class="con-hero"><h2>Concurso, código e design</h2><p>Se um edital for escolhido, ele ocupa os blocos de concurso primeiro. Fica sempre 1 bloco de código e 1 de UI/UX por semana.</p></section><section class="con-panel">'+dias+(sl.length?'<div class="con-slots">'+sl.map((x,i)=>conSlotCard(sel,x,i)).join('')+'</div>':'<p class="con-hint">Domingo livre.</p>')+'</section>'+conGrades()+conMais()+'</div>';
 }
 function vConcurso(){
+  if(S.settings.sync&&S.settings.sync.key)setTimeout(()=>roadFetch(false),0);
   const phase=conPhase();
   if(phase==='after')return conAfter();
-  const st=conStats(),w=conSelectedWeek(),day=conSelectedDay(w),diff=Math.ceil((conDate(CON_PROVA)-conDate(dkey()))/86400000);
-  const intro=phase==='pre'?'Seu planejamento de janeiro já pode ser consultado. Início dos estudos: 04/01. As férias seguem livres.':'Acompanhe as manhãs e sábados até 07/03. Registre o que realmente concluiu.';
-  const state=phase==='pre'?'Planejamento pronto':'Em preparação';
-  let out='<div class="con-shell"><section class="con-hero"><div class="con-hero-top"><span class="con-eyebrow">Plano A · COREN-SP · Cargo 200</span><span class="con-pill">'+state+'</span></div><h2>Minha preparação para o concurso</h2><p>'+intro+'</p><div class="con-hero-meta"><span><b>07/03/2027</b> · Prova</span><span><b>9 semanas</b> · Ciclo</span><span><b>'+Math.max(0,diff)+'</b> dias até a prova</span></div></section>';
-  out+='<section class="con-panel"><div class="con-section-title"><div><span class="con-eyebrow">Meu progresso</span><h2>Constância, sem inventar notas</h2></div><b>'+st.finished+'/54 dias</b></div><div class="con-progress" role="progressbar" aria-label="Dias de estudos completos" aria-valuemin="0" aria-valuemax="54" aria-valuenow="'+st.finished+'"><span style="width:'+(st.finished/54*100)+'%"></span></div><p class="con-hint">Dois blocos por manhã, sábado até 12h, noites livres. Português e Matemática são reforçados; específicos têm prioridade na prova.</p></section>';
-  out+='<section class="con-panel">'+conTimeline(w)+conDayChoices(w,day)+conWeekContent(w)+'</section>';
-  out+=conGrades();
-  out+='<section class="con-panel"><div class="con-section-title"><div><span class="con-eyebrow">Materiais e estratégia</span><h2>O que consultar</h2></div></div><div class="con-links">'+
-    conLink(CON_LINK_PLANO,'Cronograma de manhãs e sábados')+
-    conLink(CON_LINK_BIB,'Biblioteca e guia das apostilas')+
-    conLink(CON_LINK_ROAD,'Roadmap de Estudos e tarefas')+'</div>'+
-    '<details class="con-more"><summary>Como usar os cadernos e medir meu avanço</summary><p>As apostilas de 45 páginas têm módulos nas páginas 4–21 (duas por semana). Questões nas páginas 24–37 e gabarito nas páginas 38–45. A Matemática original tem 44 páginas e sumário próprio.</p><p>Sábados de simulado: 09/01, 30/01 e 20/02 (40 itens + discursiva). Dia 06/03, revisão breve. Anote acertos, erros, brancos, nota líquida e três pontos fracos. Específicos 50 itens, complementares 30 e básicos 40: a prova completa não equivale ao simulado de 40.</p><p>Os PDFs não estão hospedados neste app; a biblioteca do Notion organiza os nomes. Use seus arquivos baixados ou impressos.</p></details></section>';
-  out+='<section class="con-panel"><h2>Minhas tarefas do Notion</h2><p class="con-hint">O plano acima já aparece mesmo sem sincronização. Para atualizar tarefas com data pelo Notion, configure a chave em Mais → Ajustes → Notion.</p>'+roadCard()+'</section></div>';
-  return out;
+  const st=conStats(),w=conSelectedWeek(),day=conSelectedDay(w),diff=Math.max(0,Math.round((conDate(CON_PROVA)-conDate(dkey()))/864e5));
+  return '<div class="con-shell"><section class="con-hero"><h2>'+(diff?diff+(diff===1?' dia':' dias')+' para a prova':'A prova é hoje')+'</h2><p>COREN-SP · 07/03, à tarde'+(phase==='pre'?' · começa em 04/01':'')+'</p><div class="con-progress" role="progressbar" aria-label="Dias de estudo completos" aria-valuemin="0" aria-valuemax="54" aria-valuenow="'+st.finished+'"><span style="width:'+(st.finished/54*100)+'%"></span></div><p>'+st.finished+' de 54 dias de estudo</p></section><section class="con-panel">'+conTimeline(w)+conDayChoices(w,day)+conWeekContent(w)+'</section>'+conGrades()+conMais()+'</div>';
 }
 function concursoInit(){
   conStore();
   Object.assign(A,{
     conOpen:()=>{ui.tab='estudos';window.scrollTo(0,0);},
     conWeek:v=>{const n=Number(v);if(Number.isInteger(n)&&n>=0&&n<=8){ui.corenWeek=n;ui.corenDay=null;}},
-    conDay:k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(String(k))&&k>=CON_INICIO&&k<=CON_PROVA)ui.corenDay=k;},
+    conDay:k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(String(k))&&k>=CON_INICIO)ui.corenDay=k;},
     conDone:v=>{
       const [k,id]=String(v).split('|');
-      if(!k||!id||k>dkey()||k<CON_INICIO||k>=CON_PROVA)return false;
-      if(!conSlots(k).some(x=>x.id===id))return false;
-      const st=conStore(),key=k+'|'+id;
-      if(st.done[key])delete st.done[key];else st.done[key]=true;
-      S.studyLog=S.studyLog||{};
-      if(conDayDone(k)){
-        if(!(S.studyLog[k]||{}).done){S.studyLog[k]=Object.assign({},S.studyLog[k],{done:true});st.mapped[k]=true;}
-      }else if(st.mapped[k]){
-        S.studyLog[k]=Object.assign({},S.studyLog[k],{done:false});delete st.mapped[k];
-      }
-      save();
+      return k&&id&&conDoneSet(k,id)?undefined:false;
     },
     conScore:()=>{
       if(dkey()<CON_INICIO)return false;
-      const k=conSelectedDay(conSelectedWeek()),r=conStore().results;
+      const k=conPhase()==='after'?dkey():conSelectedDay(conSelectedWeek()),r=conStore().results;
       form('Registrar resultado real',[
         {k:'date',label:'Dia do estudo',type:'date',value:k>dkey()?dkey():k},
         {k:'area',label:'Matéria',type:'select',value:'Matemática',options:['Matemática','Português','Específicos','Office/IA','Informática','Simulado COREN','Outro']},
@@ -201,7 +239,7 @@ function concursoInit(){
         const total=Number(v.total),correct=Number(v.correct),wrong=Number(v.wrong),blank=Number(v.blank);
         if(!v.correct.trim()||!v.wrong.trim()||!v.blank.trim()||!Number.isInteger(total)||total<1||total>120||
           ![correct,wrong,blank].every(n=>Number.isInteger(n)&&n>=0)||correct+wrong+blank!==total||
-          v.date<CON_INICIO||v.date>CON_PROVA||v.date>dkey()){
+          v.date<CON_INICIO||v.date>dkey()){
           alert('Confira a data e as quantidades: acertos + erros + brancos devem somar o total de itens.');return;
         }
         r.push({id:uid(),date:v.date,area:v.area,total,correct,wrong,blank,note:String(v.note||'').slice(0,500)});

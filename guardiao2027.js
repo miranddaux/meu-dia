@@ -156,10 +156,10 @@ function g27Concurso1512() {
 const COREN_INICIO='2027-01-04', COREN_PROVA='2027-03-07';
 const COREN_MATERIAS={
   1:['Português geral','Matemática · apostila original e suplemento'],
-  2:['Inglês com Cláudio','Administração pública e ética'],
+  2:['Inglês com o Claude','Administração pública e ética'],
   3:['Legislação Cofen/Coren','Atendimento, LAI, LGPD e arquivo'],
   4:['Licitações, contratos e materiais','Matemática (30 min) + Português e erros (30 min)'],
-  5:['Inglês com Cláudio','Office/IA (30 min) + Informática (30 min)']
+  5:['Inglês com o Claude','Office/IA (45 min) + Informática (15 min)']
 };
 function operacaoCoren2027(){
   const f=S.flags||(S.flags={});
@@ -209,7 +209,7 @@ function operacaoCoren2027(){
     const old=sat.filter(x=>overlap(x,'08:00','12:00'));
     if(old.length&&old.every(x=>/^(Acordar, oração e café|Python|Pausa|Portfólio|Oficina|Revisão dos erros do ENEM)/.test(x.t||''))){
       old.forEach(x=>sat.splice(sat.indexOf(x),1));
-      for(const [s,e,t] of [['08:00','08:30','Acordar e tomar café'],['08:30','09:30','COREN: conhecimentos específicos'],['09:30','10:30','COREN: questões e simulado'],['10:30','11:30','COREN: discursiva (estudo de caso)'],['11:30','12:00','Corrigir erros e registrar evolução']]){
+      for(const [s,e,t] of [['08:00','08:30','Acordar e tomar café'],['08:30','09:30','COREN: conhecimentos específicos'],['09:30','10:30','COREN: Matemática e Office, ou prova'],['10:30','11:30','COREN: discursiva (estudo de caso)'],['11:30','12:00','Corrigir erros e registrar evolução']]){
         sat.push(b(s,e,t,s==='08:00'?'livre':'flex',{corenSlot:s!=='08:00'?1:0,coren27:1}));
       }
     }
@@ -228,11 +228,11 @@ function operacaoCoren2027(){
 function posProvaCoren2027(){
   if(dkey()<=COREN_PROVA||!S.flags||!S.flags.operacaoCoren2027||S.flags.posCoren2027)return;
   S.flags.posCoren2027=1;
-  const next={1:['Matemática e lógica · base geral','Front-end · HTML, CSS e JS'],
-    2:['Inglês com Cláudio','Português e redação · base geral'],
-    3:['Python e lógica','Projeto prático / PIM'],
-    4:['Específicos do próximo edital','Informática, direito e questões'],
-    5:['Inglês com Cláudio','Revisão de erros · Natureza/Humanas opcional']};
+  const next={1:['Matemática e lógica','Python'],
+    2:['Inglês com o Claude','Português ou edital'],
+    3:['Front-end','UI/UX · portfólio'],
+    4:['Direito e edital','Python'],
+    5:['Inglês com o Claude','Informática e TI']};
   for(const day of [1,2,3,4,5]){
     const slots=((S.schedule||{})[day]||[]).filter(x=>x.corenSlot&&x.coren27);
     if(slots.length===2){
@@ -241,13 +241,16 @@ function posProvaCoren2027(){
       if(S.study&&S.study[day]&&S.study[day].theme===COREN_MATERIAS[day][0])S.study[day].theme=next[day][0];
     }
   }
-  const sat=((S.schedule||{})[6]||[]).filter(x=>x.corenSlot&&x.coren27);
-  ['PIM · projeto prático','Python e programação','Questões do próximo edital','Revisão e planejamento da semana'].forEach((t,i)=>{if(sat[i])sat[i].t=t;});
+  const dia6=(S.schedule||{})[6]||[],sat=dia6.filter(x=>x.corenSlot&&x.coren27).sort((a,b)=>tm(a.s)-tm(b.s));
+  if(sat.length===4){
+    [['08:30','10:00','Questões de concurso'],['10:15','11:30','Projeto ou PIM'],['11:30','12:00','Plano da semana']].forEach(([s,e,t],i)=>{sat[i].s=s;sat[i].e=e;sat[i].t=t;});
+    dia6.splice(dia6.indexOf(sat[3]),1);dia6.push(b('10:00','10:15','Pausa','livre',{coren27:1}));dia6.sort((x,y)=>tm(x.s)-tm(y.s));
+  }
   const track=(S.tracks||[]).find(t=>t.name==='Concurso público (Plano A)');
   if(track)track.now='Próximo edital da escadinha: revisão de Português, Matemática e Informática';
 }
 
-function guard27Init(){g27State();g27Routine();g27Rotina0812();g27Concurso1512();operacaoCoren2027();posProvaCoren2027();if(typeof planoAjusteV6==='function')planoAjusteV6();}
+function guard27Init(){g27State();g27Routine();g27Rotina0812();g27Concurso1512();operacaoCoren2027();posProvaCoren2027();if(typeof planoAjusteV6==='function')planoAjusteV6();if(typeof planoAjusteV7==='function')planoAjusteV7();}
 function guard27Card(){
   const k=dkey(), c=g27State(), p=c.projects.find(x=>x.id===c.activeId);
   if(g27Vacation(k)||(k>='2026-12-18'&&k<=COREN_PROVA)||new Date().getDay()===0||S.hardDay[k]) return '';
