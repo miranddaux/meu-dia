@@ -1155,6 +1155,7 @@ function vJornada() {
   out += `<div class="card">${sec('flag','Próximas ações',`<button class="btn sm ghost" data-a="jgo" data-v="rem">Lembretes</button>`)}${nx.length ? nx.map(row).join('') : '<div class="banner">'+ic('check')+'<span>Nada urgente agora. Continue a rotina e registre o que fizer.</span></div>'}</div>`;
   const map = AREAS.map(([id,nm,ico]) => `<button class="journey-area" data-a="jgo" data-v="vida"><span>${ic(ico)}</span><b>${esc(nm)}</b><small>${vw.s[id] === undefined ? 'avaliar' : vw.s[id] + '/10'}</small></button>`).join('');
   out += `<div class="card">${sec('heart','Mapa da vida',`<button class="btn sm ghost" data-a="jgo" data-v="vida">Abrir</button>`)}<div class="journey-map">${map}</div></div>` + visaoStrip('vida') + acc('jarv', 'Árvore da vida', '', typeof vidaCard === 'function' ? vidaCard() : '', false) + acc('jrpg', 'Fases e atributos', '', rpgParts(), false);
+  if (S.settings.gamify) out += `<button class="btn full ghost" data-a="loja">${ic('coin')}Loja · ${coins()} moedas</button>`;
   return out;
 }
 function vReminders() {
