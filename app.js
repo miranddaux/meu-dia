@@ -1124,7 +1124,7 @@ function vMais() {
   const PARENT = { vida: ['jor', 'Jornada'], rem: ['jor', 'Jornada'], loja: ['jor', 'Jornada'], rev: ['prog', 'Semana'], pork: ['din', 'Dinheiro'], exp: ['cfg', 'Ajustes'], laz: ['cfg', 'Ajustes'] };
   if (!tabs.find(t => t[0] === ui.mais) && !PARENT[ui.mais]) ui.mais = 'jor';
   const par = PARENT[ui.mais], cur = par ? par[0] : ui.mais;
-  const out = `<div class="chips">${tabs.map(([i, c, l]) => `<button class="chip ${cur === i ? 'on' : ''}" data-a="mtab" data-v="${i}">${ic(c)}${l}</button>`).join('')}</div>` + (par ? `<button class="btn sm ghost" data-a="mtab" data-v="${par[0]}">${ic('chevron-left')}Voltar para ${par[1]}</button>` : '');
+  const out = `<div class="chips seg rola">${tabs.map(([i, c, l]) => `<button class="chip ${cur === i ? 'on' : ''}" data-a="mtab" data-v="${i}">${ic(c)}${l}</button>`).join('')}</div>` + (par ? `<button class="btn sm ghost" data-a="mtab" data-v="${par[0]}">${ic('chevron-left')}Voltar para ${par[1]}</button>` : '');
   return out + ({ jor: vJornada, din: vDinheiro, eu: vEu, vida: vVida, prog: vProg, loja: vLoja, pork: vGrana, rem: vReminders, hab: vHab, exp: vExp, laz: vLaz, rev: vRev, cfg: vCfg }[ui.mais])();
 }
 function journeyNext() {
@@ -1302,8 +1302,26 @@ function renderNow() {
     c.scrollLeft = Math.max(0, l - 16);
   });
   chipMem.sig = sig;
+  pillThumbs();
   document.querySelectorAll('.wchart').forEach(c => { c.scrollLeft = c.scrollWidth; });
 }
+
+/* v104: o fundo escuro em pílula desliza da opção anterior até a tocada. A tela é redesenhada a cada toque, por isso a posição antiga fica guardada. */
+const pillMem = {};
+function pillThumbs() {
+  document.querySelectorAll('.seg').forEach(s => {
+    const on = s.querySelector('.chip.on'), first = s.querySelector('.chip');
+    let t = s.querySelector('.thumb');
+    if (!on || !on.offsetWidth) { if (t) t.remove(); return; }
+    const key = first.dataset.a, to = { x: on.offsetLeft, w: on.offsetWidth }, from = pillMem[key];
+    if (!t) { t = document.createElement('i'); t.className = 'thumb'; t.setAttribute('aria-hidden', 'true'); s.prepend(t); }
+    const put = p => { t.style.transform = 'translateX(' + p.x + 'px)'; t.style.width = p.w + 'px'; };
+    t.style.transition = 'none'; put(from || to); void t.offsetWidth; t.style.transition = ''; put(to);
+    pillMem[key] = to;
+  });
+}
+addEventListener('resize', pillThumbs);
+if (document.fonts) document.fonts.ready.then(pillThumbs);
 
 /* ---------- ações ---------- */
 function finishSession() {
