@@ -1304,7 +1304,6 @@ function renderNow() {
   });
   chipMem.sig = sig;
   pillThumbs();
-  diaSobe();
   document.querySelectorAll('.wchart').forEach(c => { c.scrollLeft = c.scrollWidth; });
 }
 
@@ -1324,27 +1323,6 @@ function pillThumbs() {
 }
 addEventListener('resize', pillThumbs);
 if (document.fonts) document.fonts.ready.then(pillThumbs);
-
-/* v104: ao marcar, o próximo sobe com um movimento leve e aparece "Desfazer" */
-let diaAtual = null;
-function diaSobe() {
-  const el = document.querySelector('.dia-agora b'), nome = el ? el.textContent : '';
-  if (diaAtual !== null && nome && nome !== diaAtual) el.parentNode.classList.add('entra');
-  diaAtual = el ? nome : null;
-}
-function desfazerToast(fn) {
-  let e = $('#desfaz'); if (!e) { e = document.createElement('div'); e.id = 'desfaz'; e.setAttribute('role', 'status'); document.body.appendChild(e); }
-  e.innerHTML = '<span>Marcado como feito</span><button type="button">Desfazer</button>'; e.className = 'on';
-  const fim = () => { e.className = ''; e.innerHTML = ''; };
-  e.querySelector('button').onclick = () => { fim(); fn(); render(); };
-  clearTimeout(desfazerToast.t); desfazerToast.t = setTimeout(fim, 6000);
-}
-function comDesfazer() {
-  [['focot', v => !!((S.focoLog || {})[dkey()] || {})[v]], ['conDone', v => !!conStore().done[v]]].forEach(([nome, feito]) => {
-    const orig = A[nome];
-    A[nome] = v => { const antes = feito(v), r = orig(v); if (!antes && feito(v)) desfazerToast(() => orig(v)); else if ($('#desfaz')) $('#desfaz').className = ''; return r; };
-  });
-}
 
 /* ---------- ações ---------- */
 function finishSession() {
@@ -1980,8 +1958,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 document.addEventListener('change', e => { const el = e.target.closest('[data-c]'); if (el && C[el.dataset.c]) C[el.dataset.c](el.value, el.dataset.v, el); });
 document.addEventListener('toggle', e => { const d = e.target; if (d.tagName === 'DETAILS' && d.dataset.w) ui.open[d.dataset.w] = d.open; }, true);
 
-dinInit(); euInit(); arvoreInit(); vidaInit(); lvInit(); dietInit(); healthDietInit(); healthActionsInit(); guard27ActionsInit(); trInit(); visaoInit(); load(); healthRoutineInit(); guard27Init(); concursoInit();
-comDesfazer(); applyTheme(); save(); render();
+dinInit(); euInit(); arvoreInit(); vidaInit(); lvInit(); dietInit(); healthDietInit(); healthActionsInit(); guard27ActionsInit(); trInit(); visaoInit(); load(); healthRoutineInit(); guard27Init(); concursoInit(); applyTheme(); save(); render();
 setInterval(() => {
   const s = S.session, t = $('#restTxt'), el = $('#elap');
   if (s && el) { const m = Math.floor((Date.now() - s.start) / 1000); el.textContent = `${Math.floor(m / 60)}:${pad(m % 60)}`; }

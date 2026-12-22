@@ -168,14 +168,12 @@ function diaCard(k,items){
   });
   const attr=x=>'data-a="'+x.a+'" data-v="'+esc(x.v)+'" aria-pressed="'+x.on+'"';
   const row=x=>'<button type="button" class="dia-row '+(x.on?'on':'')+'" '+attr(x)+'><span class="fck">'+(x.on?ic('check'):'')+'</span><span class="dia-tx"><b>'+esc(x.t)+'</b></span><span class="dia-h">'+esc(x.hora)+'</span></button>';
-  const falta=l.filter(x=>!x.on),feitos=l.filter(x=>x.on),agora=falta[0];
+  const ordem=x=>parseInt(x.hora,10)*60+(Number((x.hora.match(/^\d+h(\d+)/)||[])[1])||0);
+  l.sort((a,b)=>(a.hora?ordem(a):1e4)-(b.hora?ordem(b):1e4));
   const aviso=k===CON_PROVA?'Prova do COREN à tarde. Documento com foto, caneta preta ou azul e cartão com o local.':ferias?'Férias. Sem estudo e sem cobrança.':fer?fer+': o estudo de hoje é opcional.':n===0?'Domingo livre.':'';
   let out='<div class="card dia"><h2 class="sr">Hoje</h2>'+(aviso?'<p class="dia-av">'+esc(aviso)+'</p>':'');
-  if(agora)out+='<div class="dia-agora"><span class="dia-h">'+esc(agora.hora||'Hoje')+'</span><b>'+esc(agora.t)+'</b>'+(agora.sub?'<p>'+esc(agora.sub)+'</p>':'')+'<button type="button" class="btn full" '+attr(agora)+'>'+ic('check')+'Feito</button></div>';
-  else if(l.length)out+='<p class="dia-fim">Tudo feito por hoje. Pode descansar.</p>';
-  if(falta.length>1)out+='<div class="dia-depois">'+falta.slice(1).map(row).join('')+'</div>';
+  if(l.length)out+='<div class="dia-lista">'+l.map(row).join('')+'</div>';
   if(k>=CON_INICIO&&k<CON_PROVA){const d=Math.round((conDate(CON_PROVA)-conDate(k))/864e5);out+='<p class="dia-info">'+(d===1?'A prova é amanhã':d+' dias para a prova')+'</p>';}
-  if(feitos.length)out+='<details class="dia-feitos" data-w="feitos" '+(ui.open.feitos?'open':'')+'><summary>'+ic('check')+'<span>'+feitos.length+(feitos.length>1?' feitos':' feito')+'</span></summary>'+feitos.map(row).join('')+'</details>';
   const m=DIA_MARCOS.find(x=>x[0]>=k);
   if(m&&(conDate(m[0])-conDate(k))/864e5<=7)out+='<button type="button" class="dia-mc" data-a="conOpen">'+ic('flag')+'<span>'+esc(diaMarco(k))+'</span></button>';
   return out+'</div>';
